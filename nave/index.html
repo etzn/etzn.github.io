@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Overgrown Nave</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed, nocturnal, a little ceremonial; game copy is terse.
+   IDEA: a night pilgrimage across Europe; each passage you can recall raises a real cathedral course by course.
+   PICTURE: full-bleed night scene; the chosen cathedral rises brick by brick from a dashed ghost; windows ignite at the end.
+   COLOUR and TYPE: moss-black ground, stone ink, stained-glass ruby/cobalt/gold; Unifraktur title, Cormorant Garamond words.
+   LAYOUT: scene behind; HUD top, cue + text on a dark lectern, the task panel along the bottom; a pilgrim map between runs. */
+:root{color-scheme:dark;--bg:#0b1310;--ink:#e2dac6;--stone:#d8d0bd;--dim:#a1977f;--gold:#e7b24c;--ruby:#d04257;--green:#5fae7a;--glass:rgba(8,13,11,.82)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Cormorant Garamond',Garamond,Georgia,serif;overflow:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.screen{position:fixed;inset:0;z-index:2;display:none;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,14px) max(16px,env(safe-area-inset-bottom))}
+.screen.on{display:flex;flex-direction:column}
+.card{background:var(--glass);border:1px solid rgba(216,208,189,.22);border-radius:14px;padding:clamp(18px,3vw,32px);max-width:800px;width:100%;margin:auto;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+h1{font:400 clamp(38px,7vw,58px)/1.05 'UnifrakturMaguntia',serif;margin:0 0 6px;color:var(--stone);text-wrap:balance}
+h2{font:600 clamp(26px,4vw,34px)/1.1 'Cormorant Garamond',serif;margin:0 0 8px;text-wrap:balance}
+p{margin:.3em 0 .8em}
+.lede{color:var(--dim);font-size:18px;max-width:62ch}
+.lab{display:block;font-weight:600;margin:16px 0 6px}
+textarea,input[type=text]{width:100%;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid rgba(216,208,189,.3);border-radius:10px;padding:10px 12px;font:17px/1.45 'Cormorant Garamond',serif}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip,.btn{min-height:44px;border-radius:999px;border:1px solid rgba(216,208,189,.35);background:rgba(0,0,0,.3);color:var(--ink);font:600 16px 'Cormorant Garamond',serif;padding:0 16px;cursor:pointer}
+@media(hover:hover){.chip:hover{border-color:var(--gold)}}.chip[aria-pressed=true]{background:var(--stone);color:#14110a}
+.btn{background:var(--gold);color:#1c1405;border-color:var(--gold);font-size:19px;padding:0 22px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:rgba(216,208,189,.45)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dest{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(0,0,0,.3);border:1px solid rgba(231,178,76,.35);border-radius:12px;padding:10px 14px;margin-top:14px}
+.dest b{font-size:21px}.dest span{color:var(--dim)}.dest .chip{margin-left:auto}
+.small{font-size:15px;color:var(--dim)}
+.route{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:16px}
+.stop{padding:2px 10px;border-radius:999px;border:1px solid rgba(216,208,189,.25);color:var(--dim);white-space:nowrap}
+.stop.done{color:var(--gold);border-color:rgba(231,178,76,.5);background:none;font:inherit;cursor:pointer;min-height:32px}.stop.cur{color:#14110a;background:var(--gold);border-color:var(--gold)}
+.arrow{color:var(--dim)}
+.status{background:rgba(0,0,0,.3);border-radius:12px;padding:12px 14px;margin-top:14px}
+.status b{color:var(--ink)}
+.cells{display:flex;gap:3px;margin:8px 0 6px;height:16px}
+.cell{border-radius:3px;background:#3a3a33}
+.cell.learning{background:var(--gold)}.cell.secure{background:var(--green)}.cell.fading{background:var(--ruby)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--dim)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
+details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;display:flex;align-items:center}
+/* play */
+#play{gap:12px}
+.hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:900px;width:100%;margin:0 auto}
+.stat{font-size:16px;color:var(--dim);white-space:nowrap}.stat b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+.bar{flex:1 1 140px;height:6px;border-radius:9px;background:rgba(216,208,189,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ruby),var(--gold));transition:width .4s}
+.leave{min-height:44px;background:none;border:0;color:var(--dim);font:600 16px 'Cormorant Garamond';cursor:pointer}
+.lectern{max-width:900px;width:100%;margin:0 auto;background:var(--glass);border:1px solid rgba(216,208,189,.18);border-radius:12px;padding:12px 18px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.cue{font-size:15px;color:var(--dim);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cue b{color:var(--gold);font-weight:600}
+.ctx{color:var(--dim);font-style:italic;font-size:clamp(17px,2.2vw,21px);margin-top:4px}
+#trail{font-size:clamp(20px,2.5vw,25px);line-height:1.5;margin-top:4px;max-height:28vh;overflow-y:auto;min-height:1.5em}
+#trail .veil{color:transparent;background:rgba(216,208,189,.13);border-radius:3px;user-select:none}
+#trail .new{color:var(--gold)}
+#trail .slot{display:inline-block;border-bottom:2px solid rgba(216,208,189,.3);height:1.05em;vertical-align:-3px}
+#trail .slot.cur{border-color:var(--gold);animation:blink 1.1s infinite}
+#trail .cursor{display:inline-block;width:2px;height:1em;background:var(--gold);vertical-align:-2px;animation:blink 1.1s infinite}
+#trail .shake{animation:shake .3s}
+.pips{display:inline-flex;gap:5px;vertical-align:1px;margin-left:8px}
+.pip{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--gold);opacity:.8}
+.pip.on{background:var(--gold);opacity:1}.pip.cur{box-shadow:0 0 0 2px var(--stone)}.pip.pop{animation:pop .7s}.pips{font-size:14px;color:var(--dim)}
+@keyframes pop{40%{transform:scale(1.9);box-shadow:0 0 12px var(--gold)}}
+#trail.glow{animation:glow 1.4s ease-out}
+@keyframes glow{0%,30%{color:#ffe7a8;text-shadow:0 0 14px rgba(231,178,76,.9)}}
+.tap{display:block;width:100%;min-height:52px;background:var(--glass);border:1px solid rgba(216,208,189,.2);border-radius:12px;color:var(--stone);font:16px 'Cormorant Garamond',serif;cursor:pointer}
+@keyframes blink{50%{opacity:.25}}
+#panel{max-width:900px;width:100%;margin:auto auto 0}
+#play.typing #panel{margin:0 auto}
+#play.typing #trail{max-height:22vh}
+.arches{display:grid;gap:clamp(8px,1.6vw,16px);grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.arch{position:relative;height:clamp(118px,22vh,190px);background:none;border:0;color:var(--stone);font:600 clamp(18px,2.6vw,26px)/1.15 'Cormorant Garamond',serif;cursor:pointer;padding:34px 12px 26px;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .25s;width:100%}
+.arch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.arch path{fill:rgba(5,9,7,.84);stroke:#a99f88;stroke-width:1.6;vector-effect:non-scaling-stroke;transition:.2s}
+.arch path+path{fill:none;stroke:rgba(169,159,136,.35)}
+.arch:focus-visible path:first-child{stroke:var(--gold);fill:rgba(26,30,18,.9)}
+@media(hover:hover){.arch:hover path:first-child{stroke:var(--gold);fill:rgba(26,30,18,.9)}} /* touch screens keep :hover after a tap, so only mouse users get it */
+.arch{-webkit-tap-highlight-color:transparent}
+.arch .w{position:relative;overflow-wrap:anywhere}
+.arch kbd{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);font:14px 'Cormorant Garamond',serif;color:var(--dim)}
+.arch.through{animation:through .38s ease-in forwards}.arch.fade{opacity:0}
+.arch.thorn{animation:shake .35s}.arch.thorn path:first-child{stroke:var(--ruby);fill:rgba(60,8,16,.65)}.arch.thorn .w{opacity:.35;text-decoration:line-through}
+@keyframes through{to{transform:scale(1.22);opacity:0}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:600px){.arches[data-n="4"]{--n:2!important}.arches[data-n="4"] .arch{height:clamp(96px,16vh,140px)}}
+.box{background:var(--glass);border:1px solid rgba(216,208,189,.2);border-radius:12px;padding:14px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.box p{margin:0 0 10px}
+#li{font-size:28px;text-align:center;letter-spacing:.2em;max-width:220px;display:block;margin:0 auto 8px}
+.read{font-size:clamp(21px,2.6vw,26px);line-height:1.5;margin:0 0 12px}
+.fb{font-size:19px;line-height:1.6;margin:0 0 12px}
+.ok{color:var(--green);font-weight:600}.bad{color:var(--ruby);font-weight:600}
+#toast{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px);z-index:5;background:rgba(40,8,14,.92);border:1px solid var(--ruby);padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;font-size:18px;text-align:center;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* end */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.stats div{background:rgba(0,0,0,.3);border-radius:10px;padding:10px;text-align:center}
+.stats b{display:block;font-size:26px;color:var(--gold);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.map{background:rgba(0,0,0,.3);border-radius:10px;padding:12px 14px;max-height:28vh;overflow-y:auto;font-size:18px;line-height:1.6}
+.miss{background:rgba(208,66,87,.55);color:#fff;border-radius:3px}
+#end.linger .card{display:none}
+#lingerBack{display:none;margin:auto auto 6vh}
+#end.linger #lingerBack{display:inline-flex;align-items:center}
+/* pilgrim map */
+#atlas .card{max-width:980px}
+.fig{position:relative;aspect-ratio:1000/805;border-radius:10px;overflow:hidden;border:1px solid rgba(216,208,189,.2);margin:10px 0 14px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.land{fill:#1c2a22;stroke:#41553f;stroke-width:1.5;stroke-linejoin:round}
+.road{stroke:#5d5748;stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round;fill:none}
+.road.open{stroke:var(--gold);opacity:.75}
+.node{cursor:pointer}.node text{font:600 30px 'Cormorant Garamond',serif;fill:var(--ink);paint-order:stroke;stroke:#0b1a24;stroke-width:7px}
+.node .dot{fill:#3b3a33;stroke:#6e6757;stroke-width:2}.node .halo{fill:none;stroke:none}
+.node.locked text{fill:#7d7766}
+.node.open .dot{fill:#0b1a24;stroke:var(--gold);stroke-width:3}.node.open .halo{stroke:var(--gold);stroke-width:2;animation:pulse 2s infinite;transform-box:fill-box;transform-origin:center}
+.node.built .dot,.node.sealed .dot{fill:var(--gold);stroke:#fff3c4}
+.node.sealed .halo{stroke:#fff3c4;stroke-width:2.5}
+.node.wait .dot{fill:#0b1a24;stroke:var(--gold);stroke-dasharray:3 3;stroke-width:2.5}
+.node.col .halo{stroke:#fff3c4;stroke-width:1.5;opacity:.55}
+.node.sel .dot{stroke:#fff;stroke-width:4}
+@keyframes pulse{from{transform:scale(.7);opacity:1}to{transform:scale(1.5);opacity:0}}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;align-items:end;background:rgba(0,0,0,.3);border-radius:12px;padding:14px 16px}
+.detail h3{font:600 26px/1.1 'Cormorant Garamond',serif;margin:0}.detail p{margin:4px 0 0}
+@media(max-width:600px){.detail{grid-template-columns:1fr}}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}
+.site{text-align:left;border-radius:10px;border:1px solid rgba(216,208,189,.22);background:rgba(0,0,0,.25);color:var(--ink);padding:9px 12px;cursor:pointer;font:16px/1.25 'Cormorant Garamond',serif;min-height:44px}
+.site small{display:block;color:var(--dim);font-size:14px}
+.site.locked{opacity:.5}.site.built small,.site.sealed small{color:var(--gold)}
+.site[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+/* scene */
+#bld .s{fill:url(#stoneG);stroke:#25241f;stroke-width:1}
+#bld .s.tile{fill:#9a4a31}#bld .s.lead{fill:#5f6d73}#bld .s.ochre{fill:#8c6450}#bld .s.rock{fill:#45463d}
+#ghost .s{fill:rgba(216,208,189,.035);stroke:rgba(216,208,189,.3);stroke-dasharray:5 6;stroke-width:1.5}
+#ghost{transition:opacity 1.5s}#scene.restored #ghost,#scene.ivy #ghost{opacity:0}
+.w{fill:#070b09;transition:fill 1.5s}.k{fill:url(#sky)}
+.g{fill:#18211d;stroke:#5c5649;stroke-width:1.2;transition:fill 1.5s}
+.r{fill:none;stroke:rgba(235,228,210,.7);stroke-width:3}
+#scene.restored .w{fill:#eab45a}
+#scene.restored .g{fill:var(--c);filter:url(#glow)}
+#deco{opacity:0;transition:opacity 2s}#scene.restored #deco{opacity:1}
+.fr{fill:#f3cf7a;animation:fr 1s forwards}@keyframes fr{to{opacity:0}}
+.vine{transition:opacity 1.2s,transform 1.2s;transform-box:fill-box;transform-origin:50% 100%}
+.vine.gone{opacity:0;transform:scaleY(.2)}
+.rose{transition:transform 1s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.rose.on{transform:scale(1)}#scene.sea #roses{display:none}
+.fly{animation:fly 7s ease-in-out infinite alternate}
+@keyframes fly{to{transform:translate(30px,-40px);opacity:.2}}
+.petal{animation:fall linear infinite}
+@keyframes fall{from{transform:translate(0,-60px) rotate(0)}to{transform:translate(80px,1100px) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a12"/><stop offset=".6" stop-color="#14202a"/><stop offset="1" stop-color="#22302a"/></linearGradient>
+    <linearGradient id="stoneG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3d3b34"/><stop offset=".5" stop-color="#5f5a4d"/><stop offset="1" stop-color="#302e29"/></linearGradient>
+    <linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b8ad" stop-opacity="0"/><stop offset="1" stop-color="#a9b8ad" stop-opacity=".5"/></linearGradient>
+    <radialGradient id="moonG"><stop offset="0" stop-color="#fffbe8"/><stop offset=".6" stop-color="#e8e1c4"/><stop offset="1" stop-color="#e8e1c4" stop-opacity="0"/></radialGradient>
+    <pattern id="brk" width="24" height="24" x="0" y="6" patternUnits="userSpaceOnUse"><path d="M0 0H24M0 12H24M.5 0V12M12 12V24" stroke="rgba(0,0,0,.28)" stroke-width="1.2" fill="none"/></pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><g id="bricks" fill="#fff"></g></mask>
+    <clipPath id="sil"></clipPath>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#sky)"/>
+  <g id="stars" fill="#f4eed8"></g>
+  <circle cx="830" cy="170" r="58" fill="url(#moonG)"/>
+  <path id="hills" d="M0 780Q70 660 140 740Q200 640 260 730L260 1000H0Z M740 730Q810 630 870 720Q930 650 1000 720V1000H740Z" fill="#0d1713"/>
+  <g id="ghost"></g>
+  <g id="bld"></g>
+  <g id="fresh" clip-path="url(#sil)"></g>
+  <g id="deco"></g>
+  <path id="ground" d="M0 1000V930Q250 905 500 928Q750 905 1000 930V1000Z" fill="#0a120d"/>
+  <g id="water"></g>
+  <g id="ivy"></g>
+  <g id="roses"></g>
+  <rect id="fog" x="0" y="560" width="1000" height="440" fill="url(#fogG)"/>
+  <g id="flies" fill="#f6e48a"></g>
+  <g id="petals"></g>
+</svg>
+
+
+<section class="screen on" id="setup">
+  <div class="card">
+    <h1>The Overgrown Nave</h1>
+    <p class="lede">Choose a text and set out. Each church on the road asks a little more of your memory: first archways, then first letters, then writing it out. The first stage takes one sitting; later stages open as the words begin to fade, because coming back then is what makes them stay.</p>
+    <span class="lab">Your pilgrimages: one per text</span>
+    <div class="row" id="lib" style="margin-bottom:8px"></div>
+    <div class="status" id="status"></div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn" id="go">Begin</button>
+      <button class="btn ghost" id="openMap">Pilgrim map</button>
+      <button class="btn ghost" id="test">Recite it all now</button>
+    </div>
+    <details id="editor"><summary>Edit or paste the text</summary>
+    <input type="text" id="title" placeholder="Title" aria-label="Title" style="margin-bottom:8px">
+    <textarea id="txt" spellcheck="false" aria-label="Text to memorize"></textarea>
+    <div class="row" style="margin-top:8px"><button class="chip" id="save">Save to my texts</button><button class="chip" id="del" hidden>Delete</button><span class="small" id="saveNote"></span></div>
+    </details>
+    <details><summary>How it works, and backups</summary>
+      <p class="small">Each passage moves through four kinds of help: three archways, four trap-laden archways with the text veiled, typing only first letters, then writing it out. Clean answers take a step of help away; mistakes give one back. Once you have learned a passage, the game estimates when you will start to forget it and marks it fading when that time comes, so returning after a few days is worth far more than repeating it now. Finish with the whole text from memory to raise the building.</p>
+      <p class="small">Everything is stored in this browser only. Copy a backup now and then.</p>
+      <div class="row"><button class="chip" id="backup">Copy backup</button><button class="chip" id="restoreBtn">Restore from pasted backup</button></div>
+      <textarea id="restoreTxt" placeholder="Paste a backup here, then press Restore" style="min-height:70px;margin-top:8px"></textarea>
+    </details>
+  </div>
+</section>
+
+<section class="screen" id="atlas">
+  <div class="card">
+    <h2 id="atlasTitle">Where do you want to go next?</h2>
+    <p class="lede" style="margin:0" id="atlasLede"></p>
+    <div class="fig"><svg id="mapSvg" viewBox="0 0 1000 805" role="img" aria-label="Map of pilgrimage sites across Europe"></svg></div>
+    <div class="detail" id="detail"></div>
+    <div class="sites" id="sites"></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="atlasBack">Back</button><span class="small" id="tally"></span></div>
+  </div>
+</section>
+
+<section class="screen" id="play">
+  <div class="hud">
+    <span class="stat">XP <b id="xp">0</b></span>
+    <span class="stat">Passages done <b id="sec">0</b></span>
+    <div class="bar"><i id="prog"></i></div>
+    <span class="stat" id="hudSite"></span>
+    <button class="leave" id="leave">Rest</button>
+  </div>
+  <div class="lectern"><div class="cue" id="cue"></div><div class="ctx" id="ctx"></div><div id="trail" aria-live="polite"></div></div>
+  <div id="panel"></div>
+</section>
+
+<section class="screen" id="end">
+  <div class="card">
+    <h2 id="endTitle"></h2>
+    <p class="lede" id="endLine"></p>
+    <div class="stats" id="stats"></div>
+    <span class="lab" id="mapLab">Your recitation</span>
+    <div class="map" id="map"></div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn" id="toAtlas">Where to next?</button>
+      <button class="btn ghost" id="again">Another session</button>
+      <button class="btn ghost" id="linger">Linger here</button>
+      <button class="btn ghost" id="menu">Back to texts</button>
+    </div>
+  </div>
+  <button class="btn" id="lingerBack">Return</button>
+</section>
+<div id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const norm=w=>w.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const plain=w=>w.toLowerCase().replace(/[^\p{L}\p{N}'’-]/gu,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=s=>{let h=5381;for(const c of s)h=(h*33+c.charCodeAt(0))>>>0;return h.toString(36)};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const R=(a,b)=>a+Math.random()*(b-a);
+const dashFix=t=>t.replace(/[ \t]*(--|[—–])[ \t]*/g,'$1 ').replace(/[ \t]+-[ \t]+/g,'- ');
+const tokenize=t=>dashFix(t).trim().split(/\s+/).filter(Boolean);
+const DAY=864e5;
+const fmtSpan=ms=>{const h=ms/36e5;if(h<1)return 'within the hour';if(h<20)return `in about ${Math.round(h)} hours`;const d=ms/DAY;if(d<1.5)return 'in about a day';if(d<14)return `in about ${Math.round(d)} days`;if(d<60)return `in about ${Math.round(d/7)} weeks`;return `in about ${Math.round(d/30)} months`};
+
+/* ---------- shape helpers (absolute coords, ground at y=930) ---------- */
+const box=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h${-w}Z`;
+const tri=(x,y,w,h)=>`M${x} ${y}L${x+w/2} ${y-h}L${x+w} ${y}Z`;
+const lan=(cx,yb,w,h)=>{const l=cx-w/2,r=cx+w/2,t=yb-h,s=t+w*.75;return `M${l} ${yb}V${s}Q${l} ${t+w*.15} ${cx} ${t}Q${r} ${t+w*.15} ${r} ${s}V${yb}Z`};
+const rnd=(cx,yb,w,h)=>{const t=yb-h+w/2;return `M${cx-w/2} ${yb}V${t}A${w/2} ${w/2} 0 0 1 ${cx+w/2} ${t}V${yb}Z`};
+const dome=(cx,y,r,h)=>`M${cx-r} ${y}C${cx-r} ${y-h*1.33} ${cx+r} ${y-h*1.33} ${cx+r} ${y}Z`;
+const circ=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const spin=(cx,yb,w,t)=>`M${cx-w/2} ${yb}L${cx-w*.3} ${t+w*1.2}Q${cx} ${t-w*.4} ${cx+w*.3} ${t+w*1.2}L${cx+w/2} ${yb}Z`;
+const GL=['#d04257','#5b83e0','#e7b24c','#3f9a6b'];
+const rose=(cx,cy,r,n)=>[...Array.from({length:n},(_,k)=>[`M${cx} ${cy-r*.18}Q${cx-r*.3} ${cy-r*.55} ${cx} ${cy-r*.93}Q${cx+r*.3} ${cy-r*.55} ${cx} ${cy-r*.18}Z`,GL[k%4],`rotate(${k*360/n} ${cx} ${cy})`]),[circ(cx,cy,r*.15),'#e7b24c']];
+
+
+
+/* ---------- the pilgrimage ---------- */
+const SITES=[
+ {id:'tintern',name:'Tintern Abbey',map:'Tintern',place:'Wye Valley, Wales',lon:-2.68,lat:51.70,lab:['end',-16,10],need:{w:0,a:0.9},ivy:true,
+  fact:'Cistercian abbey founded in 1131, roofless since the Dissolution of the Monasteries in 1536. Wordsworth wrote lines a few miles above it. Here you clear the ivy rather than lay stone.',
+  draw:()=>({s:[box(140,650,240,280),box(620,650,240,280),box(380,420,240,510),tri(380,420,240,130),box(368,440,22,490),box(610,440,22,490),tri(366,440,26,46),tri(608,440,26,46)],
+   k:[lan(500,800,150,340),lan(500,385,26,56),...[190,245,300,350,650,700,755,810].map(x=>lan(x,880,30,180))],w:[lan(500,930,70,120)]})},
+ {id:'salisbury',name:'Salisbury Cathedral',map:'Salisbury',place:'Wiltshire, England',lon:-1.8,lat:51.07,lab:['start',16,14],need:{w:20,a:0.95},
+  fact:'Built 1220 to 1258. Its 123 m spire is the tallest in Britain, and it keeps one of the four surviving originals of the 1215 Magna Carta.',
+  draw:()=>({s:[`M100 660L130 610H870L900 660Z`,box(110,655,780,275),box(400,560,200,370),tri(400,560,200,90),box(456,372,88,200),tri(456,372,88,300),tri(446,372,18,70),tri(536,372,18,70),tri(104,660,16,50),tri(880,660,16,50)],
+   w:[...[150,200,250,300,350,650,700,750,800,850].flatMap(x=>[lan(x,905,18,120),lan(x,760,14,70)]),lan(465,900,24,150),lan(500,900,26,175),lan(535,900,24,150),lan(482,520,12,90),lan(518,520,12,90),circ(500,615,24)],
+   g:[[circ(500,615,20),'#5b83e0']]})},
+ {id:'msm',name:'Mont-Saint-Michel',map:'Mont-St-Michel',place:'Normandy, France',lon:-1.51,lat:48.64,lab:['end',-16,10],need:{w:20,a:0.95},sea:true,
+  fact:'A tidal island abbey; monks have lived here since 966. The gilded Archangel Michael on the spire was placed in 1897.',
+  draw:()=>{const hs=[[290,800],[350,750],[610,750],[670,800]];return{s:[[`M120 930Q260 860 330 760Q380 650 440 610H560Q620 650 670 760Q740 860 880 930Z`,'rock'],box(150,862,700,68),box(178,828,54,102),box(768,828,54,102),tri(172,828,66,44),tri(762,828,66,44),...hs.flatMap(([x,y])=>[box(x,y,44,44),tri(x-4,y,52,30)]),box(398,520,204,100),box(440,440,120,90),tri(440,440,120,56),box(482,330,36,115),tri(482,330,36,190)],
+   w:[...[420,450,480,510,540,570].map(x=>lan(x,605,12,50)),lan(470,520,14,48),lan(500,520,14,56),lan(530,520,14,48),lan(500,420,10,40),...hs.map(([x,y])=>box(x+16,y+16,12,16))],
+   d:'<circle cx="500" cy="146" r="6" fill="#f0c062" filter="url(#glow)"/>'}}},
+ {id:'chartres',name:'Chartres Cathedral',map:'Chartres',place:'Eure-et-Loir, France',lon:1.49,lat:48.45,lab:['middle',0,40],need:{w:40,a:0.95},
+  fact:'Mostly built 1194 to 1220. Its spires famously mismatch: a plain 12th-century south spire and a flamboyant north one from the early 1500s. The nave floor holds a 13th-century labyrinth.',
+  draw:()=>({s:[box(390,350,220,580),tri(390,350,220,110),box(270,330,120,600),box(610,360,120,570),tri(275,330,110,250),tri(262,330,24,96),tri(374,330,24,96),tri(290,230,18,46),tri(352,230,18,46),tri(612,360,116,220),tri(604,360,18,54),tri(718,360,18,54)],
+   w:[lan(450,770,38,170),lan(500,770,40,190),lan(550,770,38,170),lan(445,930,40,100),lan(500,930,52,125),lan(555,930,40,100),lan(330,720,26,130),lan(670,720,26,130),lan(330,500,20,90),lan(670,520,20,90),lan(500,320,14,40),circ(500,455,68)],
+   g:rose(500,455,68,12),
+   d:`<g fill="none" stroke="#f0c062" stroke-width="2.5" opacity=".85">${[0,1,2,3,4].map(k=>`<ellipse cx="500" cy="962" rx="${150-k*27}" ry="${26-k*4.5}"/>`).join('')}</g>`})},
+ {id:'notre',name:'Notre-Dame de Paris',map:'Paris',place:'Île de la Cité, Paris',lon:2.35,lat:48.85,lab:['start',16,-12],need:{w:40,a:0.95},
+  fact:'Begun in 1163. Fire destroyed its roof and spire in April 2019; it reopened, spire rebuilt, in December 2024.',
+  draw:()=>({s:[box(290,262,130,668),box(580,262,130,668),box(284,250,142,14),box(574,250,142,14),box(420,385,160,545),box(414,372,172,16),box(482,350,36,24),tri(484,352,32,210)],
+   w:[lan(355,930,60,140),lan(500,930,80,165),lan(645,930,60,140),...Array.from({length:16},(_,i)=>box(302+i*25,742,14,26)),lan(330,440,24,140),lan(380,440,24,140),lan(620,440,24,140),lan(670,440,24,140),lan(355,640,42,100),lan(645,640,42,100),circ(500,560,66)],
+   g:rose(500,560,66,16)})},
+ {id:'cologne',name:'Cologne Cathedral',map:'Cologne',place:'Rhineland, Germany',lon:6.96,lat:50.94,lab:['start',16,10],need:{w:60,a:0.95},
+  fact:'Begun in 1248, abandoned for centuries, finished in 1880. Its twin openwork spires rise 157 m.',
+  draw:()=>({s:[box(410,420,180,510),tri(410,420,180,120),box(260,380,150,550),box(590,380,150,550),tri(265,380,140,345),tri(595,380,140,345),tri(252,380,22,80),tri(396,380,22,80),tri(582,380,22,80),tri(726,380,22,80)],
+   w:[...[335,665].flatMap(c=>[lan(c,370,44,130),lan(c,230,26,80),lan(c,140,12,40),lan(c-30,800,26,250),lan(c+30,800,26,250),lan(c-30,520,20,110),lan(c+30,520,20,110),lan(c,930,50,110)]),lan(500,760,90,290),lan(500,930,70,130),lan(500,390,16,50)]})},
+ {id:'santiago',name:'Santiago de Compostela',map:'Santiago',place:'Galicia, Spain',lon:-8.54,lat:42.88,lab:['start',16,12],need:{w:40,a:0.95},
+  fact:'The end of the Camino and shrine of Saint James. The Baroque Obradoiro façade was raised in the 1740s around the older Romanesque church.',
+  draw:()=>{const tw=c=>[box(c-65,560,130,370),box(c-55,450,110,112),box(c-43,360,86,92),box(c-30,292,60,70),dome(c,294,30,42),box(c-3,226,6,32),tri(c-65,560,14,36),tri(c+51,560,14,36),tri(c-55,450,12,30),tri(c+43,450,12,30)];
+   const tww=c=>[rnd(c,880,46,110),rnd(c,690,42,90),rnd(c,535,32,64),rnd(c,435,24,52),rnd(c,345,16,34)];
+   return{s:[`M320 930L370 892H630L680 930Z`,box(420,420,160,510),box(440,362,120,62),tri(440,362,120,62),...tw(355),...tw(645)],
+   w:[box(452,515,96,170),box(470,445,60,52),rnd(500,892,64,120),...tww(355),...tww(645)]}}},
+ {id:'sagrada',name:'Sagrada Família',map:'Barcelona',place:'Barcelona, Spain',lon:2.17,lat:41.40,lab:['start',16,12],need:{w:60,a:0.95},
+  fact:'Begun in 1882; Gaudí took it over in 1883 and worked on it until his death in 1926. It is still under construction.',
+  draw:()=>{const sp=[[262,44,330],[312,48,265],[688,48,265],[738,44,330],[384,44,320],[616,44,320],[432,56,185],[568,56,185],[500,82,60]];
+   return{s:[box(220,650,560,280),...sp.map(([c,w,t])=>spin(c,700,w,t)),...sp.map(([c,w,t])=>circ(c,t+w*.25,w*.16))],
+   w:[...sp.flatMap(([c,w,t])=>{const a=[];for(let y=t+w*1.6;y<640;y+=34)a.push(circ(c,y|0,Math.max(3,w*.1)));return a}),lan(440,930,50,170),lan(500,930,62,205),lan(560,930,50,170),...[262,312,688,738].map(x=>lan(x,900,28,140))],
+   d:'<path d="M500 30V74M486 44H514" stroke="#f0c062" stroke-width="5" filter="url(#glow)"/>'}}},
+ {id:'florence',name:'Florence Cathedral',map:'Florence',place:'Tuscany, Italy',lon:11.26,lat:43.77,lab:['start',16,10],need:{w:100,a:1},
+  fact:'Brunelleschi built its dome from 1420 to 1436 without a full supporting frame. It is still the largest brick dome ever built, so this one is laid brick by brick in earnest.',
+  draw:()=>({s:[box(120,700,760,230),[`M110 705L140 670H860L890 705Z`,'tile'],box(150,330,72,600),box(144,318,84,16),box(392,560,216,142),[dome(330,705,62,52),'tile'],[dome(670,705,62,52),'tile'],[dome(500,562,126,250),'tile'],box(482,268,36,48),tri(478,268,44,40),circ(500,222,7)],
+   w:[circ(440,610,12),circ(500,610,12),circ(560,610,12),lan(186,880,22,90),lan(186,700,26,100),lan(186,520,30,120),...[300,700,740,780,820].map(x=>rnd(x,880,20,60))],
+   r:['M500 560V314','M440 560C442 400 470 330 496 314','M560 560C558 400 530 330 504 314']})},
+ {id:'stpeter',name:'St Peter’s Basilica',map:'Rome',place:'Vatican City',lon:12.45,lat:41.90,lab:['start',16,16],need:{w:150,a:1},
+  fact:'Rebuilt between 1506 and 1626 over Old St Peter’s. The dome was designed by Michelangelo and completed after his death.',
+  draw:()=>({s:[box(170,642,660,288),box(160,620,680,26),tri(400,622,200,58),...Array.from({length:14},(_,i)=>box(181+i*49,598,8,22)),box(395,520,210,124),[dome(500,522,116,190),'lead'],box(484,300,32,40),[dome(500,302,18,16),'lead'],box(498,262,4,26),[dome(270,622,40,42),'lead'],[dome(730,622,40,42),'lead'],box(264,566,12,16),box(724,566,12,16)],
+   w:[...Array.from({length:12},(_,i)=>box(196+i*52,680,14,190)),rnd(500,930,50,120),rnd(390,930,40,100),rnd(610,930,40,100),...Array.from({length:6},(_,i)=>box(410+i*34,560,12,44))],
+   r:['M500 520V334','M450 520C452 420 472 360 494 336','M550 520C548 420 528 360 506 336']})},
+ {id:'hagia',name:'Hagia Sophia',map:'Istanbul',place:'Istanbul, Türkiye',lon:28.98,lat:41.01,lab:['end',-16,-14],need:{w:150,a:1},
+  fact:'Built 532 to 537 under Justinian. For centuries its dome was the largest in the world; it has served as cathedral, mosque, museum, and since 2020 a mosque again.',
+  draw:()=>{const m=[130,220,780,870];return{s:[[box(240,600,520,330),'ochre'],[box(240,520,110,82),'ochre'],[box(650,520,110,82),'ochre'],[dome(330,602,95,70),'lead'],[dome(670,602,95,70),'lead'],[box(372,490,256,30),'ochre'],[dome(500,494,150,115),'lead'],box(498,360,4,22),...m.flatMap(x=>[box(x-9,300,18,630),box(x-14,520,28,8),box(x-14,420,28,8),[tri(x-9,300,18,82),'lead']])],
+   w:[...Array.from({length:12},(_,i)=>box(378+i*21,478,8,13)),...[290,350,410,470,530,590,650,710].map(x=>rnd(x,870,22,60)),...[300,700].map(x=>rnd(x,590,16,40))]}}}
+];
+
+const BY=Object.fromEntries(SITES.map(s=>[s.id,s]));
+const EDGES=[['tintern','salisbury'],['salisbury','msm'],['msm','chartres'],['chartres','notre'],['notre','cologne'],['msm','santiago'],['santiago','sagrada'],['sagrada','florence'],['cologne','florence'],['florence','stpeter'],['stpeter','hagia']];
+// A pilgrimage belongs to one text. The first stage is done in one sitting; each later stage opens when the text first starts to fade.
+const LEGS=[['tintern','salisbury','msm'],null,['florence','stpeter'],['hagia']];
+const FORK={north:['chartres','notre','cologne'],south:['santiago','sagrada']};
+const CH={tintern:{kind:'tap'},salisbury:{kind:'letters'},msm:{kind:'write',thr:.9},
+  chartres:{kind:'recall',thr:.95},notre:{kind:'random'},cologne:{kind:'recall',thr:.98},
+  santiago:{kind:'recall',thr:.95},sagrada:{kind:'random'},
+  florence:{kind:'recall',thr:1},stpeter:{kind:'random'},hagia:{kind:'recall',thr:1}};
+const pct=x=>Math.round(x*100)+'%';
+const doesTxt=id=>{const c=CH[id];return {tap:'Meet each passage and walk it through three archways.',letters:'Trap archways, then first letters only, for every passage.',write:`Write out every passage, then the whole text from memory at ${pct(c.thr)}.`,recall:`The whole text from memory first. Whatever slips gets drilled, then recite again at ${pct(c.thr)}.`,random:'Every passage written out from memory, in a random order.'}[c.kind]};
+const LEG_STARTS=new Set(['tintern','chartres','santiago','florence','hagia']),LEG_ENDS=new Set(['msm','cologne','sagrada','stpeter','hagia']);
+const collection=()=>store.get('mm-sites',{}); // every site any pilgrimage has raised
+const pils=()=>store.get('mm-pil',{});
+const pilOf=id=>Object.assign({done:[],road:null,openAt:0},pils()[id]||{});
+function savePil(id,p){const a=pils();a[id]=p;store.set('mm-pil',a)}
+const routeOf=p=>[...LEGS[0],...(p.road?[...FORK[p.road],...LEGS[2],...LEGS[3]]:[])];
+function where(p){
+  const now=Date.now(),first=LEGS[0].find(s=>!p.done.includes(s));
+  if(first)return {site:first};
+  const locked=now<p.openAt;
+  if(!p.road)return {choose:true,locked,openAt:p.openAt};
+  const nx=routeOf(p).find(s=>!p.done.includes(s));
+  if(!nx)return {finished:true};
+  return {site:nx,locked:LEG_STARTS.has(nx)&&locked,openAt:p.openAt};
+}
+const fmtWhen=ts=>new Date(ts).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
+
+/* ---------- memory model: FSRS-6 with its default weights (py-fsrs) ---------- */
+const W=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
+const DECAY=-W[20],FACTOR=Math.pow(0.9,1/DECAY)-1; // chosen so recall is exactly 90% when t = S
+const clampD=d=>Math.min(10,Math.max(1,d));
+const initD=g=>W[4]-Math.exp(W[5]*(g-1))+1;
+const recall=(m,now)=>m.reps?Math.pow(1+FACTOR*(now-m.last)/DAY/m.S,DECAY):0;
+function review(m,g,now){ // g: 1 again, 2 hard, 3 good, 4 easy
+  if(!m.reps){m.S=Math.max(.001,W[g-1]);m.D=clampD(initD(g))}
+  else{
+    const el=(now-m.last)/DAY,r=recall(m,now);
+    if(el<1){ // same-day review: the short-term formula, which gives cramming almost nothing
+      let inc=Math.exp(W[17]*(g-3+W[18]))*Math.pow(m.S,-W[19]);if(g>=2)inc=Math.max(inc,1);m.S*=inc;if(g===1)m.lapses++;
+    }else if(g===1){m.S=Math.min(W[11]*Math.pow(m.D,-W[12])*(Math.pow(m.S+1,W[13])-1)*Math.exp((1-r)*W[14]),m.S/Math.exp(W[17]*W[18]));m.lapses++}
+    else m.S*=1+Math.exp(W[8])*(11-m.D)*Math.pow(m.S,-W[9])*(Math.exp((1-r)*W[10])-1)*(g===2?W[15]:1)*(g===4?W[16]:1);
+    m.S=Math.max(.001,m.S);
+    const dd=-W[6]*(g-3),d1=m.D+(10-m.D)*dd/9;m.D=clampD(W[7]*initD(4)+(1-W[7])*d1);
+  }
+  m.reps++;m.last=now;
+}
+const dueAt=m=>m.last+m.S*DAY; // recall falls to 90% here
+
+/* ---------- texts and passages ---------- */
+const BUILTIN=[
+ {id:'b-creed',title:'Nicene Creed (2011)',text:'',paste:true},
+ {id:'b-confiteor',title:'Confiteor (2011)',text:`I confess to almighty God and to you, my brothers and sisters, that I have greatly sinned, in my thoughts and in my words, in what I have done and in what I have failed to do, through my fault, through my fault, through my most grievous fault; therefore I ask blessed Mary ever-Virgin, all the Angels and Saints, and you, my brothers and sisters, to pray for me to the Lord our God.`},
+ {id:'b-sanctus',title:'Sanctus',text:`Sanctus, Sanctus, Sanctus Dominus Deus Sabaoth. Pleni sunt caeli et terra gloria tua. Hosanna in excelsis. Benedictus qui venit in nomine Domini. Hosanna in excelsis.`},
+ {id:'b-ave',title:'Ave Maria',text:`Ave Maria, gratia plena, Dominus tecum. Benedicta tu in mulieribus, et benedictus fructus ventris tui, Iesus. Sancta Maria, Mater Dei, ora pro nobis peccatoribus, nunc et in hora mortis nostrae. Amen.`}
+];
+const lib=()=>store.get('mm-lib',[]);
+const allTexts=()=>[...BUILTIN,...lib()];
+const ENDP=/[.;:?!]["'’”)\]]*$/,SOFT=/[,;:—–-]["'’”)\]]*$/;
+function parseText(text){ // tokens plus line and stanza ends
+  const toks=[],lineEnd=new Set(),stanzaEnd=new Set(),counts=[];
+  dashFix(text.replace(/\r/g,'')).split('\n').forEach(line=>{
+    const ws=line.trim().split(/\s+/).filter(Boolean);
+    if(!ws.length){if(toks.length)stanzaEnd.add(toks.length-1);return}
+    toks.push(...ws);lineEnd.add(toks.length-1);counts.push(ws.length);
+  });
+  const sorted=[...counts].sort((x,y)=>x-y),med=sorted[sorted.length>>1]||0;
+  const verse=counts.length>=4&&med<=12&&counts.filter(c=>c<=14).length>=counts.length*.8;
+  return {toks,lineEnd,stanzaEnd,verse};
+}
+function splitVerse(t){ // a line or two (usually a couplet), never across a stanza break
+  const P=[];let a=0,lines=0;
+  for(let i=0;i<t.toks.length;i++){
+    if(!t.lineEnd.has(i)&&i!==t.toks.length-1)continue;
+    lines++;const w=i-a+1;
+    if(i===t.toks.length-1||t.stanzaEnd.has(i)||w>=12||(lines>=2&&w>=6)||lines>=4){P.push({a,b:i+1});a=i+1;lines=0}
+  }
+  return P;
+}
+function splitProse(t){ // sentences; long ones break at a comma or dash, not mid-phrase
+  const P=[],T=t.toks;let a=0;
+  for(let i=0;i<T.length;i++){const len=i-a+1;
+    if(i===T.length-1||t.lineEnd.has(i)&&len>=3||(ENDP.test(T[i])&&len>=5)||(SOFT.test(T[i])&&len>=14&&!T.slice(i+1,i+4).some(w=>ENDP.test(w)))){P.push({a,b:i+1});a=i+1;continue}
+    if(len>=22){let j=i;while(j>a+5&&!SOFT.test(T[j]))j--;if(j<=a+5)j=i;P.push({a,b:j+1});a=j+1}
+  }
+  return P;
+}
+function splitPassages(t){
+  const P=t.verse?splitVerse(t):splitProse(t);
+  if(P.length>1&&P[P.length-1].b-P[P.length-1].a<4&&!(t.verse&&t.stanzaEnd.has(P[P.length-2].b-1))){const l=P.pop();P[P.length-1].b=l.b}
+  return P;
+}
+let TX=null;
+function curText(){
+  const text=$('#txt').value.trim();
+  if(TX&&TX.text===text){TX.title=$('#title').value.trim()||'Untitled';return TX}
+  const pt=parseText(text);
+  TX=Object.assign(pt,{text,title:$('#title').value.trim()||'Untitled',key:hash(text)});
+  TX.P=splitPassages(TX);
+  TX.vocab=new Set(TX.toks.map(norm));
+  const seen={};TX.pk=TX.P.map(p=>{const h=hash(TX.toks.slice(p.a,p.b).map(norm).join(' '));seen[h]=(seen[h]||0)+1;return h+':'+seen[h]});
+  return TX;
+}
+// line-aware rendering of a span of the text
+const sep=(t,j)=>t.verse&&t.lineEnd.has(j)?(t.stanzaEnd.has(j)?'<br><br>':'<br>'):' ';
+function spanHTML(t,a,b,cls){let h='';for(let j=a;j<b;j++)h+=`<span class="${cls(j)}">${esc(t.toks[j])}</span>`+(j<b-1?sep(t,j):'');return h}
+const memKey=k=>'mm-mem-'+k;
+const MDEF={intro:false,lvl:0,reps:0,S:0,D:5,last:0,lapses:0};
+function loadMem(t){
+  const pm=store.get('mm-pm',{});
+  if(!t.pk.some(k=>pm[k])){const old=store.get(memKey(t.key),null);if(old&&old.length===t.P.length)return old.map(m=>Object.assign({},MDEF,m))} // carry over earlier saves
+  return t.pk.map(k=>Object.assign({},MDEF,pm[k]||{}));
+}
+function saveMem(t,m){const pm=store.get('mm-pm',{});t.pk.forEach((k,i)=>pm[k]=m[i]);store.set('mm-pm',pm)}
+const pState=(m,now)=>!m.intro?'unseen':(!m.reps||m.lvl<3)?'learning':recall(m,now)<.9?'fading':'secure';
+
+/* ---------- xp ---------- */
+const today=()=>new Date(Date.now()).toISOString().slice(0,10);
+function addXP(x){const s=store.get('mm-xp',{total:0,day:{}});s.total+=x;s.day[today()]=(s.day[today()]||0)+x;store.set('mm-xp',s);return s}
+const xpToday=()=>Math.round((store.get('mm-xp',{total:0,day:{}}).day[today()]||0));
+
+/* ---------- scene ---------- */
+/* ---------- scene ---------- */
+let SITE=null,bricks=[],laid=0;
+const vines=[],roses=[];
+function buildStatic(){
+  let h='';for(let i=0;i<110;i++)h+=`<circle cx="${R(0,1000)|0}" cy="${R(0,560)|0}" r="${R(.5,1.9).toFixed(1)}" opacity="${R(.3,1).toFixed(2)}"/>`;
+  $('#stars').innerHTML=h;
+  h='';for(let r=0;r<30;r++){const x=R(20,980),y=R(915,985),c=Math.random()<.7?'#c83a4f':'#e9d9b0';h+=`<g class="rose" data-t="${R(.05,1).toFixed(3)}"><circle cx="${x|0}" cy="${y|0}" r="${R(5,9)|0}" fill="${c}"/><circle cx="${x|0}" cy="${y|0}" r="3" fill="#6d1424" opacity=".6"/></g>`}
+  $('#roses').innerHTML=h;roses.push(...$$('.rose'));
+  h='';for(let f=0;f<16;f++)h+=`<circle class="fly" cx="${R(0,1000)|0}" cy="${R(600,960)|0}" r="2.4" style="animation-delay:${R(-7,0).toFixed(1)}s;animation-duration:${R(5,10).toFixed(1)}s" filter="url(#glow)"/>`;
+  $('#flies').innerHTML=h;
+}
+function buildIvy(){
+  let h='';const order=shuffle([...Array(90).keys()]);
+  for(let v=0;v<90;v++){
+    let x=R(30,970),y=R(940,1010),d=`M${x|0} ${y|0}`,leaves='';const toward=x<500?1:-1,segs=4+(Math.random()*7|0);
+    for(let s=0;s<segs;s++){
+      const nx=x+R(-40,70)*toward*(Math.random()<.3?-1:1),ny=y-R(45,95),cx=(x+nx)/2+R(-50,50),cy=(y+ny)/2;
+      d+=` Q${cx|0} ${cy|0} ${nx|0} ${ny|0}`;
+      for(let l=0;l<3;l++){const t=R(.1,.9),lx=x+(nx-x)*t+R(-6,6),ly=y+(ny-y)*t;leaves+=`<ellipse cx="${lx|0}" cy="${ly|0}" rx="${R(7,13)|0}" ry="${R(4,7)|0}" transform="rotate(${R(-70,70)|0} ${lx|0} ${ly|0})" fill="${Math.random()<.5?'#24472a':'#33623a'}"/>`}
+      x=nx;y=ny;
+    }
+    h+=`<g class="vine" data-t="${(order[v]/90*.97).toFixed(3)}"><path d="${d}" fill="none" stroke="#1d3a22" stroke-width="${R(2,5).toFixed(1)}"/>${leaves}</g>`;
+  }
+  $('#ivy').innerHTML=h;vines.length=0;vines.push(...$$('.vine'));
+}
+function loadSite(id){
+  if(SITE&&SITE.id===id)return;
+  SITE=BY[id]||BY.tintern;
+  const o=SITE.draw();
+  const stone=o.s.map(x=>{const[d,c]=Array.isArray(x)?x:[x,''];return `<path class="s ${c}" d="${d}"/>`}).join('');
+  const rest=(o.w||[]).map(d=>`<path class="w" d="${d}"/>`).join('')+(o.k||[]).map(d=>`<path class="k" d="${d}"/>`).join('')+
+    (o.g||[]).map(([d,c,t])=>`<path class="g" d="${d}" style="--c:${c}"${t?` transform="${t}"`:''}/>`).join('')+(o.r||[]).map(d=>`<path class="r" d="${d}"/>`).join('');
+  $('#ghost').innerHTML=stone;$('#sil').innerHTML=stone;
+  $('#bld').innerHTML=stone+'<rect width="1000" height="1000" fill="url(#brk)" clip-path="url(#sil)"/>'+rest;
+  $('#deco').innerHTML=o.d||'';
+  const sc=$('#scene');sc.classList.toggle('sea',!!SITE.sea);sc.classList.toggle('ivy',!!SITE.ivy);
+  $('#ground').setAttribute('fill',SITE.sea?'#0c2030':'#0a120d');
+  $('#water').innerHTML=SITE.sea?Array.from({length:14},()=>{const x=R(0,950)|0,y=R(935,995)|0;return `<path d="M${x} ${y}h${R(20,60)|0}" stroke="#7fa3b8" stroke-opacity=".35" stroke-width="2"/>`}).join(''):'';
+  if(SITE.ivy)buildIvy();else{$('#ivy').innerHTML='';vines.length=0}
+  $('#bricks').innerHTML='';$('#fresh').innerHTML='';laid=0;bricks=SITE.ivy?[]:computeBricks();
+}
+function computeBricks(){
+  const shapes=$$('#bld .s').map(el=>({el,b:el.getBBox()}));
+  let x0=1e9,x1=-1e9,y0=1e9;shapes.forEach(({b})=>{x0=Math.min(x0,b.x);x1=Math.max(x1,b.x+b.width);y0=Math.min(y0,b.y)});
+  const svg=$('#scene'),pt=svg.createSVGPoint(),list=[];
+  const inside=(a,c)=>shapes.some(({el,b})=>a>=b.x&&a<=b.x+b.width&&c>=b.y&&c<=b.y+b.height&&(pt.x=a,pt.y=c,el.isPointInFill(pt)));
+  for(let y=918;y>=y0-12;y-=12){
+    const off=(Math.floor((y-6)/12)&1)?12:0,row=[];
+    for(let x=Math.floor((x0-off)/24)*24+off;x<x1;x+=24){
+      let hit=false;try{hit=[[4,6],[12,6],[20,6],[12,2],[12,10]].some(([dx,dy])=>inside(x+dx,y+dy))}catch(e){hit=true}
+      if(hit)row.push([x,y]);
+    }
+    list.push(...shuffle(row));
+  }
+  return list;
+}
+function setBricks(target,flash){
+  const m=$('#bricks'),f=$('#fresh');let add='',fr='';
+  while(laid<target&&laid<bricks.length){const[x,y]=bricks[laid++];add+=`<rect x="${x}" y="${y}" width="24" height="12"/>`;if(flash&&!RM)fr+=`<rect class="fr" x="${x}" y="${y}" width="24" height="12"/>`}
+  if(add)m.insertAdjacentHTML('beforeend',add);
+  if(fr){f.insertAdjacentHTML('beforeend',fr);setTimeout(()=>{while(f.childElementCount>300)f.firstChild.remove()},1100)}
+  while(laid>target&&m.lastChild){m.lastChild.remove();laid--}
+}
+function scene(p,flash){
+  p=Math.max(0,Math.min(1,p));
+  const done=p>=1,sc=$('#scene');
+  if(SITE.ivy){vines.forEach(v=>v.classList.toggle('gone',p>+v.dataset.t));$('#bld').removeAttribute('mask')}
+  else{setBricks(Math.round(p*bricks.length),flash);done?$('#bld').removeAttribute('mask'):$('#bld').setAttribute('mask','url(#bm)')}
+  roses.forEach(r=>r.classList.toggle('on',p>=+r.dataset.t));
+  $('#fog').setAttribute('opacity',(1-p*.85).toFixed(2));
+  $('#stars').setAttribute('opacity',(.3+.7*p).toFixed(2));
+  sc.classList.toggle('restored',done);
+  $('#petals').innerHTML=done&&!RM?Array.from({length:28},()=>`<ellipse class="petal" cx="${R(-80,950)|0}" cy="0" rx="5" ry="3" fill="${Math.random()<.7?'#d04257':'#f2dfb4'}" style="animation-duration:${R(7,14).toFixed(1)}s;animation-delay:${R(-14,0).toFixed(1)}s"/>`).join(''):'';
+}
+
+function siteProgress(t,mem,ses,kind){ // fraction of the current site's stone laid
+  const tot=t.toks.length||1;let s=0;
+  t.P.forEach((p,i)=>{const m=mem[i],v=ses&&ses.st[i];let x=0;
+    if(kind==='tap')x=m.lvl>=1?1:m.intro?.3:0;
+    else if(kind==='letters')x=Math.max(0,Math.min(1,(m.lvl-1)/2));
+    else if(kind==='write')x=(m.reps&&m.lvl>=3)||(v&&v.secured)?1:m.lvl>=3?.6:m.lvl/3*.5;
+    else x=v&&v.secured?1:0;
+    s+=(p.b-p.a)*x});
+  const f=s/tot;
+  return kind==='write'||kind==='recall'?.85*f+(ses&&ses.finalOK?.15:0):f;
+}
+function textHealth(t){ // how much of the text is still held in memory
+  const now=Date.now(),mem=loadMem(t);let a=0;mem.forEach(m=>{a+=m.reps?Math.max(0,Math.min(1,(recall(m,now)-.55)/.4)):1});return a/(mem.length||1);
+}
+function siteFor(p){const w=where(p);return w.site||(p.done.length?p.done[p.done.length-1]:'tintern')}
+function preview(){
+  const t=curText();if(!t.toks.length){scene(0);return}
+  const p=pilOf(curId),w=where(p);
+  if(w.site&&!w.locked)scene(siteProgress(t,loadMem(t),null,CH[SITE.id].kind));else scene(textHealth(t));
+}
+
+/* ---------- screens ---------- */
+function screen(id){$$('.screen').forEach(s=>{s.classList.toggle('on',s.id===id);s.scrollTop=0});$('#end').classList.remove('linger')}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),5000)}
+
+let curId=store.get('mm-cur','b-confiteor'),sel=null;
+function renderLib(){
+  const P=pils();
+  $('#lib').innerHTML=allTexts().map(t=>{const p=P[t.id],n=p&&p.done?p.done.length:0;return `<button class="chip" data-id="${esc(t.id)}" aria-pressed="${t.id===curId}">${esc(t.title)}${n?` · ${n} stop${n>1?'s':''}`:''}</button>`}).join('')+`<button class="chip" data-id="new">New text</button>`;
+  $('#del').hidden=!lib().some(t=>t.id===curId);
+}
+function pickText(id){
+  if(id==='new'){curId='new';$('#title').value='';$('#txt').value='';$('#txt').placeholder='Paste or type the text you want to learn.'}
+  else{const t=allTexts().find(x=>x.id===id);if(!t)return;curId=id;$('#title').value=t.title;$('#txt').value=t.text;$('#txt').placeholder=t.paste?'Paste the 2011 Missal text of the Creed here. It will be kept in this browser.':''}
+  const ed=allTexts().find(x=>x.id===curId);$('#editor').open=curId==='new'||!!(ed&&!ed.text);
+  store.set('mm-cur',curId);$('#saveNote').textContent='';renderLib();renderSetup();
+}
+function ensureSaved(){ // a pilgrimage needs a stable text to belong to
+  const title=$('#title').value.trim()||'Untitled',text=$('#txt').value.trim();
+  const own=lib().find(x=>x.id===curId),bi=BUILTIN.find(x=>x.id===curId);
+  if(own&&(own.text!==text||own.title!==title)){const L=lib();const o=L.find(x=>x.id===curId);o.text=text;o.title=title;store.set('mm-lib',L)}
+  else if(!own&&!(bi&&bi.text===text)){const L=lib();curId='u-'+Date.now().toString(36);L.push({id:curId,title,text});store.set('mm-lib',L);store.set('mm-cur',curId)}
+}
+function routeStrip(p){
+  const w=where(p),r=p.road?routeOf(p):[...LEGS[0],'fork'];
+  return r.map(id=>{
+    if(id==='fork')return `<span class="stop${w.choose?' cur':''}">${w.choose?(w.locked?`Choose a road · opens ${fmtWhen(w.openAt)}`:'Choose a road'):'A fork in the road'}</span>`;
+    const done=p.done.includes(id),cur=w.site===id;
+    if(done)return `<button class="stop done" data-replay="${id}" title="Replay ${esc(BY[id].name)}">✓ ${esc(BY[id].map)}</button>`;
+    return `<span class="stop${cur?' cur':''}">${esc(BY[id].map)}${cur&&w.locked?` · opens ${fmtWhen(w.openAt)}`:''}</span>`}).join('<span class="arrow">›</span>')+(p.done.length?'<span class="small" style="flex-basis:100%">Tap a finished church to replay it.</span>':'');
+}
+function renderSetup(){
+  const t=curText(),now=Date.now(),st=$('#status');
+  if(t.toks.length<4){st.innerHTML='<span class="small">Give it at least a few words.</span>';$('#go').disabled=true;$('#test').disabled=true;renderLib();scene(0);return}
+  $('#go').disabled=false;
+  const p=pilOf(curId),w=where(p);
+  loadSite(siteFor(p));
+  const mem=loadMem(t),states=mem.map(m=>pState(m,now)),c=k=>states.filter(s=>s===k).length;
+  const learned=mem.filter(m=>m.reps).map(dueAt),nextFade=learned.length?Math.min(...learned):0;
+  $('#test').disabled=!mem.some(m=>m.intro);
+  let nextLine;
+  if(w.finished)nextLine='This pilgrimage is complete, for now. Keep it alive by practising when passages fade.';
+  else if(w.choose)nextLine=w.locked?`The road onward opens ${fmtWhen(w.openAt)}, ${fmtSpan(w.openAt-now)}. Coming back after a gap is what makes it stick.`:'The fork is open. Choose your road on the map.';
+  else if(w.locked)nextLine=`${esc(BY[w.site].name)} opens ${fmtWhen(w.openAt)}, ${fmtSpan(w.openAt-now)}.`;
+  else nextLine=`<b>Next: ${esc(BY[w.site].name)}.</b> ${doesTxt(w.site)}`;
+  st.innerHTML=`<div class="route">${routeStrip(p)}</div><p style="margin:10px 0 6px">${nextLine}</p>
+    <div class="cells">${t.P.map((q,i)=>`<span class="cell ${states[i]}" style="flex:${q.b-q.a}" title="Passage ${i+1}: ${states[i]}"></span>`).join('')}</div>
+    <div class="legend"><span><i style="background:#3a3a33"></i>Not yet met ${c('unseen')}</span><span><i style="background:var(--gold)"></i>Learning ${c('learning')}</span><span><i style="background:var(--green)"></i>Secure ${c('secure')}</span><span><i style="background:var(--ruby)"></i>Fading ${c('fading')}</span></div>
+    <p class="small" style="margin:8px 0 0">${p.done.length||mem.some(m=>m.intro)?`<button class="chip" id="reset" style="float:right;margin:0 0 6px 8px">Start over</button>`:''}${t.toks.length} words in ${t.P.length} passages. ${c('fading')?`${c('fading')} fading now.`:nextFade?`Next fade ${fmtSpan(nextFade-now)}.`:''} Today: ${xpToday()} XP.</p>`;
+  $('#go').textContent=w.finished?'Practise':w.choose?(w.locked?'Practise while you wait':'Choose your road'):w.locked?'Practise while you wait':p.done.length||mem.some(m=>m.intro)?`Continue to ${BY[w.site].map}`:'Begin the pilgrimage';
+  renderLib();preview();
+}
+
+/* ---------- map ---------- */
+const LANDS=[
+ [-5.6,36.0,-6.3,36.8,-7.4,37.2,-8.9,37.0,-8.8,38.5,-9.5,38.7,-8.9,40.2,-8.7,41.2,-8.9,42.1,-9.3,43.0,-8.2,43.6,-5.8,43.6,-3.8,43.5,-1.8,43.4,-1.3,44.6,-1.2,46.2,-2.2,47.2,-4.5,47.9,-4.8,48.4,-3.0,48.8,-1.6,48.7,-1.9,49.7,-1.2,49.4,0.1,49.5,1.6,50.2,1.6,50.9,3.2,51.3,4.5,52.2,4.8,53.0,6.9,53.4,8.6,53.9,8.6,55.0,8.1,56.6,10.6,57.7,10.3,56.6,10.0,54.8,11.0,54.0,14.0,54.0,18.0,54.8,21.0,55.3,21.0,57.5,24.0,57.5,24.0,58.3,31.6,58.3,31.6,46.6,30.7,46.5,29.6,45.3,28.6,44.2,28.0,43.2,28.0,42.0,29.0,41.2,28.0,41.0,27.0,40.9,26.2,40.6,25.0,40.9,23.8,40.6,22.9,40.6,23.3,39.5,23.0,39.0,24.0,38.0,23.0,37.9,22.9,36.5,21.7,36.8,21.1,37.8,21.3,38.4,20.7,39.0,20.0,39.7,19.4,40.4,19.4,41.8,18.5,42.5,16.4,43.5,15.2,44.3,14.3,45.3,13.7,45.6,12.3,45.4,12.4,44.2,13.6,43.6,14.6,42.2,16.0,41.9,17.0,41.1,18.5,40.1,17.2,40.4,16.6,39.6,17.1,39.0,16.1,37.9,15.7,38.3,16.0,39.5,15.0,40.2,14.3,40.8,13.0,41.3,12.2,41.8,11.0,42.5,10.3,43.5,9.2,44.3,8.0,43.9,7.2,43.7,6.0,43.1,4.8,43.4,3.1,43.1,3.2,41.9,2.2,41.4,0.9,41.0,-0.3,39.5,0.2,38.8,-0.5,38.3,-0.8,37.6,-2.1,36.7,-4.4,36.7],
+ [-5.7,50.1,-4.2,50.4,-3.5,50.6,-2.0,50.6,-1.0,50.8,0.3,50.8,1.4,51.2,0.9,51.5,1.7,52.6,0.4,52.9,0.2,53.5,-0.1,54.1,-1.2,54.6,-1.6,55.6,-2.6,56.3,-1.8,57.5,-3.0,57.7,-3.0,58.3,-5.0,58.3,-5.5,57.3,-5.7,56.5,-5.6,55.3,-4.9,55.0,-3.2,54.9,-3.4,54.4,-2.9,54.0,-3.0,53.4,-4.6,53.3,-4.2,52.8,-4.1,52.3,-5.2,51.9,-4.2,51.6,-3.0,51.5,-3.5,51.2,-4.6,51.0],
+ [-6.0,52.2,-6.2,53.3,-6.0,54.0,-5.6,54.6,-6.2,55.2,-7.3,55.3,-8.5,54.9,-8.6,54.3,-10.0,54.2,-9.8,53.4,-9.0,53.2,-9.9,52.2,-10.2,51.8,-9.6,51.5,-8.2,51.8,-6.4,52.2],
+ [11.2,58.3,11.9,57.6,12.6,56.5,12.9,55.4,14.2,55.4,14.4,56.0,15.9,56.1,16.5,57.0,16.8,58.3],
+ [9.4,43.0,9.6,42.0,9.2,41.4,8.6,41.9,8.6,42.6],[9.5,41.2,9.8,40.4,9.6,39.2,9.0,39.0,8.4,39.1,8.4,40.3,8.2,40.9,9.0,41.2],
+ [12.4,38.1,13.4,38.2,15.6,38.3,15.1,37.3,15.1,36.7,14.3,37.0,12.6,37.6],[2.4,39.6,3.4,39.8,3.2,39.3,2.7,39.4],[23.5,35.5,24.5,35.4,26.3,35.3,25.5,35.0,24.0,35.2],
+ [-6.3,34.8,-6.0,35.8,-5.3,35.9,-2.0,35.1,0.0,35.9,3.0,36.8,6.5,37.0,9.8,37.3,10.3,36.8,11.0,37.0,10.6,35.6,10.9,34.8],
+ [29.1,41.1,31.6,41.1,31.6,36.5,28.5,36.6,27.3,37.0,26.3,38.3,26.8,39.0,26.1,39.6,26.7,40.3,28.0,40.4,29.0,40.9]
+];
+const proj=(lon,lat)=>[+((lon+11)*23.8).toFixed(1),+((58-lat)*35).toFixed(1)];
+
+function nodeState(p,id){
+  const w=where(p);if(p.done.includes(id))return 'built';
+  if(w.site===id)return w.locked?'wait':'open';
+  if(w.choose&&(id===FORK.north[0]||id===FORK.south[0]))return w.locked?'wait':'open';
+  return 'locked';
+}
+function renderMap(){
+  const p=pilOf(curId),w=where(p),col=collection(),t=curText();
+  $('#atlasTitle').textContent=w.choose&&!w.locked?'Where do you want to go next?':`${t.title}: the road so far`;
+  $('#atlasLede').textContent=w.choose?(w.locked?`The fork opens ${fmtWhen(w.openAt)}. Northern road: three Gothic cathedrals. The Camino: two stops, Santiago and Barcelona. Both lead to Florence.`:'Northern road: Chartres, Paris and Cologne. The Camino: Santiago and Barcelona. Both lead to Florence.'):'Each pilgrimage belongs to one text. Gold stops are done on this one; a pale ring means another of your texts has raised that site.';
+  const land=LANDS.map(a=>{let d='';for(let i=0;i<a.length;i+=2){const[x,y]=proj(a[i],a[i+1]);d+=(i?'L':'M')+x+' '+y}return `<path class="land" d="${d}Z"/>`}).join('');
+  const grat=[-10,0,10,20,30].map(l=>{const[x]=proj(l,0);return `<path d="M${x} 0V805" stroke="#16303f" stroke-width="1"/>`}).join('')+[55,50,45,40].map(l=>{const[,y]=proj(0,l);return `<path d="M0 ${y}H1000" stroke="#16303f" stroke-width="1"/>`}).join('');
+  const roads=EDGES.map(([a,b])=>{const[x1,y1]=proj(BY[a].lon,BY[a].lat),[x2,y2]=proj(BY[b].lon,BY[b].lat),mx=(x1+x2)/2+(y2-y1)*.12,my=(y1+y2)/2-(x2-x1)*.12;return `<path class="road${p.done.includes(a)&&p.done.includes(b)?' open':''}" d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}"/>`}).join('');
+  const nodes=SITES.map(s=>{const[x,y]=proj(s.lon,s.lat),[an,dx,dy]=s.lab,st=nodeState(p,s.id),other=col[s.id]&&!p.done.includes(s.id);return `<g class="node ${st}${other?' col':''}${sel===s.id?' sel':''}" data-id="${s.id}" tabindex="0" role="button" aria-label="${esc(s.name)}"><circle class="halo" cx="${x}" cy="${y}" r="16"/><circle class="dot" cx="${x}" cy="${y}" r="9"/><text x="${x+dx}" y="${y+dy}" text-anchor="${an}">${esc(s.map)}</text></g>`}).join('');
+  const rose=`<g transform="translate(70 720)" fill="#3b4f5c"><path d="M0 -42L8 0 0 42-8 0Z"/><path d="M-42 0L0 8 42 0 0-8Z" opacity=".6"/><text y="-50" text-anchor="middle" font-size="22" fill="#6f8796" font-family="Cormorant Garamond">N</text></g>`;
+  $('#mapSvg').innerHTML=`<rect width="1000" height="805" fill="#0b1a24"/>${grat}${land}${roads}${rose}${nodes}`;
+  const lab={built:'Done',open:'Next',wait:'Opens later',locked:'Further on'};
+  $('#sites').innerHTML=SITES.map(s=>{const st=nodeState(p,s.id);return `<button class="site ${st==='built'?'built':st==='locked'?'locked':''}" data-id="${s.id}" aria-pressed="${sel===s.id}">${esc(s.name)}<small>${lab[st]}${col[s.id]&&st!=='built'?' · raised by another text':''}</small></button>`}).join('');
+  const s=BY[sel],st=nodeState(p,sel),fork=w.choose&&!w.locked&&(sel===FORK.north[0]||sel===FORK.south[0]);
+  $('#detail').innerHTML=`<div><h3>${esc(s.name)}</h3><p class="small">${esc(s.place)} · ${lab[st]}${st==='wait'?` · opens ${fmtWhen(w.openAt)}`:''}</p><p>${esc(s.fact)}</p><p class="small">Here: ${doesTxt(sel)}</p></div>${fork?`<button class="btn" id="takeRoad">Take this road</button>`:st==='built'?`<button class="btn ghost" id="replay">Replay this church</button>`:''}`;
+  $('#tally').textContent=`This pilgrimage: ${p.done.length} of ${routeOf(p).length+(p.road?0:3)} · all texts: ${Object.keys(col).length} of ${SITES.length} sites raised`;
+}
+function openAtlas(){const p=pilOf(curId),w=where(p);sel=w.site||(w.choose?FORK.north[0]:p.done[p.done.length-1]||'tintern');renderMap();screen('atlas')}
+function choose(id){sel=id;renderMap()}
+
+/* ---------- grading ---------- */
+function lev1(a,b){ // edit distance <= 1 ?
+  if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;
+  while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}
+  return e+(a.length-i)+(b.length-j)<=1;
+}
+function same(a,b,V){
+  if(a===b)return true;if(V&&V.has(b))return false; // typed another word from the text: a real error
+  if(a.length<4||b.length<4)return false;
+  if(a.length===b.length){const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])d.push(i);
+    if(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])return true} // swapped neighbours
+  if(a.length<6||a[0]!==b[0]||a.slice(-2)!==b.slice(-2))return false; // short words and changed endings must be exact
+  return lev1(a,b);
+}
+function grade(origToks,typed,V){
+  V=V||new Set(origToks.map(norm));
+  const a=origToks.map(norm),b=tokenize(typed).map(norm).filter(Boolean),n=a.length,m=b.length;
+  const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=a[i]===''?dp[i+1][j]:same(a[i],b[j],V)?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const hit=new Array(n).fill(false);let i=0,j=0,got=0;
+  while(i<n){if(a[i]===''){hit[i]=true;i++;continue}if(j>=m){i++;continue}
+    if(same(a[i],b[j],V)&&dp[i][j]===dp[i+1][j+1]+1){hit[i]=true;got++;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+  const real=a.filter(x=>x).length;
+  return {hit,got,real,extra:m-got,acc:got/Math.max(1,real)};
+}
+const marked=(t,a,b,hit)=>spanHTML(t,a,b,j=>hit[j-a]?'':'miss');
+
+
+
+/* ---------- session ---------- */
+const MODES=['Three archways','Trap archways','First letters','Write it out'];
+let S=null;
+const saveS=()=>{if(!S.replay)return saveMem(S.t,S.mem);saveMem(S.t,S.mem.map((m,i)=>Object.assign({},m,S.orig[i])))}; // a replay feeds memory but keeps your real help levels
+const stv=i=>S.st[i]||(S.st[i]={wait:0,secured:false,first:true,fails:0});
+function startSession(mode,replaySite){
+  const t0=curText();if(t0.toks.length<4)return;
+  ensureSaved();const t=curText(),now=Date.now(),mem=loadMem(t),p=pilOf(curId),w=where(p);
+  if(mode==='site'&&(w.locked||w.choose||w.finished))mode='practice';
+  if(replaySite)mode='replay';
+  const site=mode==='site'?w.site:mode==='replay'?replaySite:null;
+  S={replay:mode==='replay',t,mem,st:t.P.map(()=>null),tasks:0,xp:0,t0:now,finalOK:false,fails:0,task:null,mode,site,kind:site?CH[site].kind:'practice',thr:site?CH[site].thr||0:0,fixQ:[],order:t.P.map(()=>Math.random())};
+  if(site)loadSite(site);
+  if(S.replay){const lv={tap:0,letters:1,write:3,random:3,recall:3}[S.kind];S.orig=mem.map(m=>({lvl:m.lvl,intro:m.intro}));S.mem=mem.map(m=>Object.assign({},m,{lvl:lv,intro:S.kind!=='tap'}))}
+  if(S.kind==='recall'||mode==='test')S.queueCheck=true;
+  if(S.kind==='practice'&&mode!=='test'){
+    const due=t.P.map((_,i)=>i).filter(i=>mem[i].intro&&pState(mem[i],now)!=='secure');
+    if(mem.every(m=>m.reps&&m.lvl===3)&&due.length>=Math.max(2,t.P.length/2))S.queueCheck=true;
+    due.forEach(i=>stv(i));
+  }
+  screen('play');$('#hudSite').textContent=site?BY[site].name+(S.replay?' · replay':''):'Practice';
+  next();
+}
+function needs(i){
+  const m=S.mem[i],v=S.st[i];
+  switch(S.kind){
+    case 'tap':return m.lvl<1;
+    case 'letters':return m.lvl<3;
+    case 'write':return S.replay?!(v&&v.secured):!(m.reps&&m.lvl>=3)&&!(v&&v.secured);
+    case 'recall':case 'random':return !(v&&v.secured);
+    default:return !!(v&&!v.secured);
+  }
+}
+function next(){
+  if(!S||S.over)return;
+  const {t,mem}=S;S.task=null;
+  if(S.fixQ.length)return render(Object.assign({type:'fix'},S.fixQ.shift()));
+  if(S.queueCheck){S.queueCheck=false;return render({type:'whole',first:true})}
+  const need=t.P.map((_,i)=>i).filter(needs);
+  const fresh=need.filter(i=>!mem[i].intro),act=need.filter(i=>mem[i].intro),ready=act.filter(i=>stv(i).wait<=0);
+  if(fresh.length&&(act.length===0||(!ready.length&&act.length<3)))return render({type:'intro',i:fresh[0]});
+  if(ready.length){ready.sort(S.kind==='random'?(x,y)=>S.order[x]-S.order[y]:(x,y)=>mem[x].lvl-mem[y].lvl||x-y);return render({type:'drill',i:ready[0]})}
+  if(act.length){act.sort((x,y)=>stv(x).wait-stv(y).wait);return render({type:'drill',i:act[0]})}
+  if(fresh.length)return render({type:'intro',i:fresh[0]});
+  if(['write','recall','practice'].includes(S.kind)&&!S.finalOK)return render({type:'whole',first:false});
+  completeSite(null);
+}
+function tick(){S.tasks++;S.st.forEach(v=>{if(v)v.wait--})}
+function hud(){
+  $('#xp').textContent=xpToday();
+  const n=S.t.P.length,done=S.t.P.filter((_,i)=>!needs(i)).length;$('#sec').textContent=`${done}/${n}`;
+  const pr=S.site?siteProgress(S.t,S.mem,S,S.kind):done/n;$('#prog').style.width=(pr*100)+'%';if(S.site)scene(pr,true);
+}
+const pips=(cur,pop)=>{ // one dot per passage: filled once it is done at this church
+  const n=S.t.P.length,done=S.t.P.map((_,i)=>!needs(i));
+  if(n>24)return `<span class="pips">${done.filter(Boolean).length} of ${n} done</span>`;
+  return `<span class="pips" aria-label="${done.filter(Boolean).length} of ${n} passages done here">${done.map((d,i)=>`<i class="pip${d?' on':''}${i===cur?' cur':''}${i===pop?' pop':''}"></i>`).join('')}</span>`};
+function ctxFor(i,upto){const t=S.t,p=t.P[i];upto=upto??p.a;if(!upto)return 'From the beginning';const a=Math.max(0,upto-6);let s='… ';for(let j=a;j<upto;j++)s+=t.toks[j]+(j<upto-1?(t.verse&&t.lineEnd.has(j)?' / ':' '):'');return s}
+function splitParts(a,b){ // long passages are written in two halves
+  if(b-a<=12)return [[a,b]];
+  const T=S.t.toks,mid=(a+b)/2;let best=-1;
+  for(let j=a+4;j<b-4;j++)if(SOFT.test(T[j])||S.t.lineEnd.has(j))if(best<0||Math.abs(j+1-mid)<Math.abs(best+1-mid))best=j;
+  const m=best>=0?best+1:Math.round(mid);return [[a,m],[m,b]];
+}
+const writeBox=(n,ph)=>`<div class="box"><textarea id="rt" spellcheck="false" autocomplete="off" placeholder="${ph}" style="min-height:${n}"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="check">Check</button></div></div>`;
+function render(task){
+  S.task=Object.assign(task,{errs:0,t0:Date.now(),guess:0});
+  const {t,mem}=S,cue=$('#cue'),ctx=$('#ctx'),tr=$('#trail'),pn=$('#panel');
+  hud();tr.classList.remove('glow');
+  const typing=task.type==='whole'||task.type==='fix'||(task.type==='drill'&&mem[task.i].lvl>=2);
+  $('#play').classList.toggle('typing',typing);$('#play').scrollTop=0;
+  if(task.type==='whole'){
+    cue.innerHTML=`<span><b>${task.first?'From memory first':'The whole text'}</b> · no help</span><span>${t.toks.length} words</span>`;
+    ctx.textContent=task.first?'Write out all you can. Whatever slips becomes today’s drill.':S.site?`To finish ${BY[S.site].name}: ${pct(S.thr)} or better.`:'Write it all out.';tr.innerHTML='';
+    pn.innerHTML=writeBox('30vh','Begin…');setTimeout(()=>$('#rt').focus({preventScroll:true}),50);return;
+  }
+  if(task.type==='fix'){
+    const p=t.P[task.i];
+    cue.innerHTML=`<span><b>Mend the slip</b> · passage ${task.i+1} of ${t.P.length}</span><span>${task.b-task.a} words</span>`;
+    ctx.textContent=task.a>p.a?'':ctxFor(task.i);
+    tr.innerHTML=task.a>p.a?spanHTML(t,p.a,task.a,()=>'')+' <span class="cursor"></span>':'<span class="cursor"></span>';
+    pn.innerHTML=writeBox('70px',`The next ${task.b-task.a} words…`);setTimeout(()=>$('#rt').focus({preventScroll:true}),50);return;
+  }
+  const i=task.i,p=t.P[i];task.a=p.a;task.b=p.b;task.pos=p.a;
+  const lvl=task.type==='intro'?-1:mem[i].lvl;task.lvl=lvl;
+  cue.innerHTML=`<span><b>${task.type==='intro'?'New passage':MODES[lvl]}</b></span><span>${p.b-p.a} words</span>`;
+  ctx.textContent=ctxFor(i);
+  if(task.type==='intro'){
+    tr.innerHTML='';
+    pn.innerHTML=`<div class="box"><p class="read">${spanHTML(t,p.a,p.b,()=>'')}</p><p class="small">Read it aloud once or twice, slowly. Then it disappears.</p><button class="btn" id="introGo">I have read it</button></div>`;return;
+  }
+  if(lvl<=1){while(task.pos<task.b&&!norm(t.toks[task.pos]))task.pos++;renderTrail();renderChoices();return}
+  if(lvl===2){renderTrail();pn.innerHTML=`<div class="box"><input type="text" id="li" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="First letter of the next word" placeholder="a–z"><p class="small" style="text-align:center;margin:0">Type the first letter of each word. Two misses on a word reveal it.</p></div>`;setTimeout(()=>$('#li').focus({preventScroll:true}),50);skipBlank();return}
+  task.parts=splitParts(p.a,p.b);task.part=0;task.hitAll=[];renderPart();
+}
+function renderPart(){
+  const k=S.task,[a,b]=k.parts[k.part],p=S.t.P[k.i],tr=$('#trail');
+  tr.innerHTML=a>p.a?spanHTML(S.t,p.a,a,()=>'')+' <span class="cursor"></span>':'';
+  $('#panel').innerHTML=writeBox('100px',k.parts.length>1?`Write the ${k.part?'rest':'first'} ${b-a} words…`:`Write passage ${k.i+1}…`);
+  setTimeout(()=>$('#rt').focus({preventScroll:true}),50);
+}
+function renderTrail(){
+  const k=S.task,T=S.t.toks,veil=k.lvl===1;
+  let h='';
+  for(let j=k.a;j<k.b;j++){
+    if(j<k.pos)h+=`<span class="${veil&&k.pos-j>3?'veil':(j===k.pos-1?'new':'')}">${esc(T[j])}</span>`+sep(S.t,j);
+    else if(k.lvl===2)h+=`<span class="slot${j===k.pos?' cur':''}" style="width:${Math.max(1.2,norm(T[j]).length*.55)}em"></span>`+sep(S.t,j);
+  }
+  $('#trail').innerHTML=h+(k.lvl<2?'<span class="cursor"></span>':'');
+}
+const keyOf=seq=>seq.map(norm).join(' ');
+function lookalike(a,b){ // how easily two words are confused by their spelling
+  if(!a||!b||a===b)return 0;
+  const s=Math.min(a.length,b.length),L=Math.max(a.length,b.length);let p=0;while(p<s&&a[p]===b[p])p++;
+  if(p===s&&s>=2&&L-s<=3)return 9;           // tu / tui
+  if(p>=4||(p>=3&&p>=s*.6))return 8;          // benedicta / benedictus
+  if(s>=4&&L-s<=1&&lev1(a,b))return 6;
+  return 0;
+}
+function makeChoices(){
+  const T=S.t.toks,i=S.task.pos,hard=S.task.lvl===1,n=hard?4:3,corr=[T[i]],ti=norm(T[i]);
+  const conf=(store.get('mm-conf',{})[ti])||{};
+  const out=[{seq:corr,ok:true}],seen=new Set([keyOf(corr)]);
+  const add=seq=>{const k=keyOf(seq);if(k&&!seen.has(k)){seen.add(k);out.push({seq,ok:false})}};
+  const c=[];
+  for(let j=0;j<T.length;j++){
+    if(j===i)continue;const tj=norm(T[j]);
+    let sc=Math.random()*(hard?1.5:10)+lookalike(ti,tj)*(hard?1:.8)+Math.min(3,conf[tj]||0)*6;
+    if(hard){
+      if(i>0&&j>0&&norm(T[j-1])===norm(T[i-1])){sc+=10;if(i>1&&j>1&&norm(T[j-2])===norm(T[i-2]))sc+=4}
+      if(j===i+1)sc+=7;if(j===i-1)sc+=4;
+      if(tj[0]&&tj[0]===ti[0])sc+=3;if(Math.abs(j-i)<15)sc+=2;
+    }
+    c.push([sc,[T[j]]]);
+  }
+  c.sort((a,b)=>b[0]-a[0]);for(const[,s]of c){if(out.length>=n)break;add(s)}
+  const POOL='lantern gravel teacup walrus pickle saddle kettle biscuit pebble parsnip goblet thimble'.split(' ');
+  let g=0;while(out.length<n&&g++<40)add([POOL[Math.random()*POOL.length|0]]);
+  return shuffle(out);
+}
+function renderChoices(){
+  S.task.choices=makeChoices();S.task.shown=Date.now();
+  const ch=S.task.choices;
+  $('#panel').innerHTML=`<div class="arches" data-n="${ch.length}" style="--n:${ch.length}">${ch.map((c,x)=>`<button class="arch" data-x="${x}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 100V50Q3 14 50 2Q97 14 97 50V100Z"/><path d="M12 100V54Q12 24 50 13Q88 24 88 54V100"/></svg><span class="w"></span><kbd>${x+1}</kbd></button>`).join('')}</div>`;
+  $$('#panel .w').forEach((el,x)=>el.textContent=plain(ch[x].seq[0]));
+  S.task.locked=false;
+}
+function pick(x){
+  const k=S&&S.task;if(!k||k.locked||k.lvl>1||k.type!=='drill')return;
+  const c=k.choices[x],btn=$(`.arch[data-x="${x}"]`);if(!c||!btn||btn.disabled)return;
+  if(c.ok){
+    k.locked=true;btn.classList.add('through');$$('.arch').forEach(b=>b!==btn&&b.classList.add('fade'));
+    k.pos++;while(k.pos<k.b&&!norm(S.t.toks[k.pos]))k.pos++;renderTrail();
+    setTimeout(()=>{k.pos>=k.b?finishDrill():renderChoices()},RM?60:330);
+  }else{
+    if(Date.now()-k.shown<450)k.guess++;
+    k.errs++;btn.disabled=true;btn.classList.add('thorn');
+    const cf=store.get('mm-conf',{}),a=norm(S.t.toks[k.pos]),b=norm(c.seq[0]);(cf[a]=cf[a]||{})[b]=(cf[a][b]||0)+1;store.set('mm-conf',cf); // remembered as a future trap
+  }
+}
+function skipBlank(){const k=S.task;while(k.pos<k.b&&!norm(S.t.toks[k.pos]))k.pos++;renderTrail();if(k.pos>=k.b)finishDrill()}
+function letter(ch){
+  const k=S.task;if(!k||k.lvl!==2||k.type!=='drill'||k.pos>=k.b||k.done)return;
+  const w=norm(S.t.toks[k.pos]),c=norm(ch);if(!c)return;
+  if(c===w[0]){k.miss=0;k.pos++;skipBlank()}
+  else{k.errs++;k.miss=(k.miss||0)+1;const cur=$('#trail .cur');if(cur){cur.classList.remove('shake');void cur.offsetWidth;cur.classList.add('shake')}
+    if(k.miss>=2){k.miss=0;k.pos++;skipBlank()}}
+}
+function finishDrill(){const k=S.task;if(k.done)return;k.done=true;showResult(null)}
+function outcome(k){ // 2 clean, 1 pass (step forward), 0 hold, -1 step back
+  const words=k.b-k.a,allow=k.lvl<=1?Math.floor(words/10):k.lvl===2?Math.floor(words/12):0;
+  if(k.errs===0)return 2;if(k.errs<=allow)return 1;if(k.errs<=2*allow+(k.lvl===3?2:1))return 0;return -1;
+}
+function slipSpans(a,hit){ // short stretches around each missed word, starting a word or two before it
+  const out=[];let j=0;
+  while(j<hit.length){if(hit[j]){j++;continue}
+    let e=j;while(e+1<hit.length&&(!hit[e+1]||(e+2<hit.length&&!hit[e+2])))e++;
+    let s=Math.max(0,j-1),f=Math.min(hit.length,e+3);if(f-s<3)f=Math.min(hit.length,s+3);
+    out.push({a:a+s,b:a+f});j=f;}
+  return out;
+}
+function showResult(g){
+  const k=S.task,{t,mem}=S,i=k.i,m=mem[i],v=stv(i),now=Date.now(),o=outcome(k);
+  const words=k.b-k.a,base=words/25*[1,1.2,1.5,2.2][k.lvl];
+  let xp=base*[0,.3,.8,1.25][o+1]-k.guess*.5;S.xp+=xp;addXP(xp);
+  if(v.first&&m.reps)review(m,o===2?(k.lvl>=2?3:2):o===1?2:1,now);
+  v.first=false;
+  if(o>=1){if(k.lvl===3){v.secured=true;m.lvl=3;if(!m.reps)review(m,v.fails?(v.fails>2?1:2):3,now)}else m.lvl++;v.wait=2+m.lvl}
+  else{if(o<0)m.lvl=Math.max(0,m.lvl-1);v.fails++;S.fails++;v.wait=2}
+  saveS();tick();
+  const pn=$('#panel'),tr=$('#trail'),cueB=$('#cue b');
+  const before=k.lvl,after=v.secured?4:m.lvl;
+  const finished=!needs(i);
+  if(o>=1){
+    tr.innerHTML=spanHTML(t,k.a,k.b,()=>'');tr.classList.remove('glow');void tr.offsetWidth;tr.classList.add('glow');
+    if(cueB)cueB.textContent=v.secured?'Secured':finished?'Done here':o===2?'Clean':'Good enough';
+    pn.innerHTML='';S.skip=k;const kk=k;setTimeout(()=>{if(S&&S.task===kk)next()},RM?900:1600);
+  }else{
+    let fix='';
+    if(g&&g.hit.some(h=>!h)){S.fixQ=slipSpans(k.a,g.hit).map(s=>Object.assign(s,{i,tries:0}));fix=' Mend just those.'}
+    const why=g?`<p class="fb">${marked(t,k.a,k.b,g.hit)}</p>`:'';
+    pn.innerHTML=`<div class="box"><p class="fb"><span class="bad">${k.errs} slip${k.errs>1?'s':''}.</span>${fix}</p>${why}<button class="btn" id="cont">${fix?'Mend the slips':'Continue'}</button></div>`;
+  }
+  const c=$('#cont');if(c)c.focus();
+  hud();
+}
+function checkRecite(){
+  const k=S.task,val=$('#rt').value;if(!val.trim()){toast('Write what you remember first.');return}
+  if(k.type==='whole')return finishWhole(val);
+  if(k.type==='fix')return finishFix(val);
+  const [a,b]=k.parts[k.part],g=grade(S.t.toks.slice(a,b),val,S.t.vocab);
+  k.errs+=g.real-g.got+Math.max(0,g.extra-1);k.hitAll.push(...g.hit);
+  if(++k.part<k.parts.length)return renderPart();
+  k.done=true;showResult({hit:k.hitAll});
+}
+function finishFix(val){
+  const k=S.task,g=grade(S.t.toks.slice(k.a,k.b),val,S.t.vocab),ok=g.got===g.real&&g.extra<=1;
+  const xp=(k.b-k.a)/25*(ok?1:0);S.xp+=xp;addXP(xp);tick();
+  const tr=$('#trail'),pn=$('#panel');
+  if(ok){
+    tr.innerHTML=spanHTML(S.t,S.t.P[k.i].a,k.b,()=>'');tr.classList.add('glow');$('#cue b').textContent='Mended';
+    pn.innerHTML='';S.skip=k;const kk=k;setTimeout(()=>{if(S&&S.task===kk)next()},RM?900:1400);
+  }else{
+    if(k.tries<2)S.fixQ.unshift({i:k.i,a:k.a,b:k.b,tries:k.tries+1});
+    pn.innerHTML=`<div class="box"><p class="fb"><span class="bad">Not quite.</span> ${marked(S.t,k.a,k.b,g.hit)}</p><p class="small">${k.tries<2?'Once more.':'Moving on; it will come round again.'}</p><button class="btn" id="cont">Continue</button></div>`;$('#cont').focus();
+  }
+}
+function finishWhole(val){
+  const k=S.task,{t,mem}=S,now=Date.now(),g=grade(t.toks,val,t.vocab);
+  const pass=t.P.map(p=>g.hit.slice(p.a,p.b).every(Boolean)),miss=pass.filter(x=>!x).length;
+  const xp=t.toks.length/30*(g.acc>=.95?(g.acc===1?1.25:1):g.acc>=.8?.5:0);S.xp+=xp;addXP(xp);
+  if(k.first){
+    t.P.forEach((p,i)=>{const m=mem[i],ac=g.hit.slice(p.a,p.b).filter(Boolean).length/(p.b-p.a);
+      if(pass[i]){review(m,3,now);m.intro=true;m.lvl=3;S.st[i]={wait:0,secured:true,first:false,fails:0}}
+      else if(m.intro){if(m.reps)review(m,1,now);m.lvl=Math.min(m.lvl,ac<.5?1:2);S.st[i]={wait:0,secured:false,first:false,fails:0}}});
+    saveS();tick();
+    if(!miss&&g.acc>=S.thr){S.finalOK=true;return S.site?completeSite(g):endSession(g)}
+    $('#panel').innerHTML=`<div class="box"><p class="fb">${pct(g.acc)} recalled. ${miss?`${miss} passage${miss>1?'s':''} to drill:`:'Close; once more after a little practice.'}</p><p class="fb">${marked(t,0,t.toks.length,g.hit)}</p><button class="btn" id="cont">${miss?'Drill them':'Continue'}</button></div>`;
+    hud();return;
+  }
+  if(S.kind==='practice'){S.finalOK=g.acc>=.95;return endSession(g)}
+  if(g.acc>=S.thr&&g.extra<=Math.max(2,t.toks.length*.03)){S.finalOK=true;return completeSite(g)}
+  t.P.forEach((p,i)=>{if(!pass[i]){const ac=g.hit.slice(p.a,p.b).filter(Boolean).length/(p.b-p.a);mem[i].lvl=Math.min(mem[i].lvl,ac<.5?2:3);S.st[i]={wait:0,secured:false,first:false,fails:0}}});
+  saveS();tick();
+  $('#panel').innerHTML=`<div class="box"><p class="fb">${pct(g.acc)}; ${BY[S.site].name} needs ${pct(S.thr)}. The red passages go back into practice, then you recite again.</p><p class="fb">${marked(t,0,t.toks.length,g.hit)}</p><button class="btn" id="cont">Practise them</button></div>`;
+  hud();
+}
+function stats(g){
+  const secs=Math.round((Date.now()-S.t0)/1000);
+  $('#stats').innerHTML=[[g?'Recalled':'Passages',g?pct(g.acc):S.t.P.length],['XP',Math.round(S.xp)],['Tasks',S.tasks],['Time',Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('');
+  $('#mapLab').hidden=!g;$('#map').hidden=!g;if(g)$('#map').innerHTML=marked(S.t,0,S.t.toks.length,g.hit);
+}
+function completeSite(g){
+  if(S.over)return;S.over=true;
+  const {t,mem}=S,now=Date.now(),site=S.site;S.task=null;$('#panel').innerHTML='';
+  if(S.replay){scene(1);$('#endTitle').textContent=`${SITE.name}, once more`;$('#endLine').textContent='A replay: your pilgrimage and help levels are unchanged. Your answers still count as reviews, though a review on the same day as the last one adds almost nothing.';
+    $('#again').textContent='Replay again';$('#again').dataset.go='replay';$('#again').dataset.site=site;stats(g);const me=S;setTimeout(()=>{if(S===me)screen('end')},RM?0:900);return}
+  const p=pilOf(curId);if(!p.done.includes(site))p.done.push(site);
+  const col=collection(),seal=!!(g&&g.acc===1&&S.fails===0);col[site]={title:t.title,seal:seal||!!(col[site]&&col[site].seal)};store.set('mm-sites',col);
+  if(LEG_ENDS.has(site)){ // the next stage opens when the text first starts to fade, but never later than a cap, so early stages stay brisk
+    const due=mem.filter(m=>m.reps).map(dueAt),cap={msm:1,cologne:5,sagrada:5,stpeter:21}[site]||60;
+    p.openAt=Math.max(now,Math.min(due.length?Math.min(...due):now,now+cap*DAY))}
+  savePil(curId,p);
+  scene(1);
+  const w=where(p),parts=[];
+  $('#endTitle').textContent=SITE.ivy?'The abbey is cleared':`${SITE.name} stands`;
+  if(!S.tasks)parts.push('You already knew every passage this well, so the stones went straight up.');
+  if(seal)parts.push('Word-perfect with no slips: gold seal.');
+  if(w.finished)parts.push('This pilgrimage is complete, for now. Constantinople, Qadisha and Jerusalem are still to be mapped.');
+  else if(w.site&&!w.locked){parts.push(`Next: ${BY[w.site].name}. ${doesTxt(w.site)}`)}
+  else parts.push(`The road onward opens ${fmtWhen(w.openAt)}, ${fmtSpan(w.openAt-now)}, when these words first start to fade. Coming back then is what makes them stick. You can practise meanwhile, or start another text.`);
+  $('#endLine').textContent=parts.join(' ');
+  const go=w.site&&!w.locked;$('#again').textContent=go?`Onward to ${BY[w.site].map}`:'Practise';$('#again').dataset.go=go?'site':'practice';
+  stats(g);
+  const me=S;setTimeout(()=>{if(S===me)screen('end')},RM?0:900);
+}
+function endSession(g){ // practice
+  if(S.over)return;S.over=true;S.task=null;$('#panel').innerHTML='';const {mem}=S,now=Date.now();
+  $('#endTitle').textContent=`${pct(g.acc)} from memory`;
+  const due=mem.filter(m=>m.reps).map(dueAt),nx=due.length?Math.min(...due):0;
+  $('#endLine').textContent=(nx?`The first passage should start to fade ${fmtSpan(nx-now)}. `:'')+'Practice keeps the text alive; the map only moves on at its stops.';
+  $('#again').textContent='Practise again';$('#again').dataset.go='practice';
+  stats(g);const me=S;setTimeout(()=>{if(S===me)screen('end')},RM?0:600);
+}
+function leave(){if(S&&S.tasks)toast('Progress saved. Rest well.');S=null;toSetup()}
+function toSetup(){screen('setup');renderSetup()}
+
+/* ---------- wiring ---------- */
+buildStatic();
+if(curId==='new'||!allTexts().some(t=>t.id===curId))curId='b-confiteor';
+loadSite(siteFor(pilOf(curId)));
+pickText(curId);
+$('#lib').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pickText(b.dataset.id)});
+let inT;$('#txt').addEventListener('input',()=>{clearTimeout(inT);inT=setTimeout(renderSetup,250)});
+$('#title').addEventListener('input',()=>{clearTimeout(inT);inT=setTimeout(renderSetup,250)});
+$('#save').onclick=()=>{if(tokenize($('#txt').value).length<4){toast('Give it at least a few words.');return}ensureSaved();$('#saveNote').textContent='Saved in this browser.';renderLib();renderSetup()};
+$('#del').onclick=()=>{store.set('mm-lib',lib().filter(x=>x.id!==curId));pickText('b-confiteor')};
+$('#go').onclick=()=>{const w=where(pilOf(curId));if(w.choose&&!w.locked){ensureSaved();openAtlas()}else startSession('site')};
+$('#test').onclick=()=>startSession('test');
+let resetArm=0;
+$('#status').addEventListener('click',e=>{const rp=e.target.closest('[data-replay]');if(rp)return startSession('replay',rp.dataset.replay);if(e.target.id!=='reset')return;const b=e.target;
+  if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='Tap again to erase';return}
+  const t=curText(),a=pils();delete a[curId];store.set('mm-pil',a);
+  const pm=store.get('mm-pm',{});t.pk.forEach(k=>delete pm[k]);store.set('mm-pm',pm);
+  try{localStorage.removeItem(memKey(t.key))}catch(err){}
+  resetArm=0;toast('This pilgrimage starts afresh. Churches it raised stay in your collection.');renderSetup()});
+$('#openMap').onclick=openAtlas;$('#toAtlas').onclick=openAtlas;
+$('#atlasBack').onclick=toSetup;
+$('#mapSvg').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)choose(g.dataset.id)});
+$('#mapSvg').addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(g.dataset.id)}});
+$('#sites').addEventListener('click',e=>{const b=e.target.closest('.site');if(b)choose(b.dataset.id)});
+$('#detail').addEventListener('click',e=>{if(e.target.id==='replay')return startSession('replay',sel);if(e.target.id==='takeRoad'){const p=pilOf(curId);p.road=sel===FORK.north[0]?'north':'south';savePil(curId,p);toSetup()}});
+$('#panel').addEventListener('click',e=>{
+  const a=e.target.closest('.arch');if(a)return pick(+a.dataset.x);
+  const id=e.target.id;
+  if(id==='introGo'){const i=S.task.i;S.mem[i].intro=true;S.mem[i].lvl=0;stv(i).first=false;saveS();next()}
+  else if(id==='check')checkRecite();
+  else if(id==='cont')next();
+});
+$('#panel').addEventListener('input',e=>{if(e.target.id==='li'){const v=e.target.value;e.target.value='';for(const ch of v)letter(ch)}});
+$('#trail').addEventListener('click',()=>{const li=$('#li');if(li)li.focus({preventScroll:true})});
+$('.lectern').addEventListener('click',()=>{if(S&&S.task&&S.skip===S.task)next()});
+$('#panel').addEventListener('focusin',()=>{setTimeout(()=>{$('#play').scrollTop=0;window.scrollTo(0,0)},250)});
+document.addEventListener('keydown',e=>{
+  if(!$('#play').classList.contains('on')||!S||!S.task)return;
+  if(e.target.tagName==='TEXTAREA'){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();checkRecite()}return}
+  if(e.target.id==='li')return;
+  const n=+e.key;if(n>=1&&n<=4)pick(n-1);
+  if(e.key==='Enter'){const c=$('#cont')||$('#introGo');if(c){e.preventDefault();c.click()}else if(S.skip===S.task){e.preventDefault();next()}}
+});
+$('#leave').onclick=leave;
+$('#again').onclick=e=>{const d=e.currentTarget.dataset;d.go==='replay'?startSession('replay',d.site):startSession(d.go==='site'?'site':'practice')};
+$('#menu').onclick=toSetup;
+$('#linger').onclick=()=>$('#end').classList.add('linger');
+$('#lingerBack').onclick=()=>$('#end').classList.remove('linger');
+$('#backup').onclick=async()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('mm-'))o[k]=localStorage.getItem(k)}}catch(e){}
+  const s=JSON.stringify(o);try{await navigator.clipboard.writeText(s);toast('Backup copied. Paste it somewhere safe.')}catch(e){$('#restoreTxt').value=s;toast('Copy the backup from the box below.')}};
+$('#restoreBtn').onclick=()=>{try{const o=JSON.parse($('#restoreTxt').value);Object.entries(o).forEach(([k,v])=>{if(k.startsWith('mm-'))localStorage.setItem(k,v)});toast('Restored.');pickText(store.get('mm-cur','b-confiteor'))}catch(e){toast('That backup could not be read.')}};
+}
+</script>
+</body>
+</html>
