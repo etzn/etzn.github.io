@@ -39,6 +39,7 @@ h2{font:600 clamp(26px,4vw,34px)/1.1 'Cormorant Garamond',serif;margin:0 0 8px;t
 p{margin:.3em 0 .8em}
 .lede{color:var(--dim);font-size:18px;max-width:62ch}
 .lab{display:block;font-weight:600;margin:16px 0 6px}
+select{min-height:44px;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid rgba(216,208,189,.3);border-radius:10px;padding:0 10px;font:16px 'Cormorant Garamond',serif}
 textarea,input[type=text]{width:100%;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid rgba(216,208,189,.3);border-radius:10px;padding:10px 12px;font:17px/1.45 'Cormorant Garamond',serif}
 textarea{min-height:130px;resize:vertical}
 textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -112,9 +113,25 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;
 #li{font-size:28px;text-align:center;letter-spacing:.2em;max-width:220px;display:block;margin:0 auto 8px}
 .read{font-size:clamp(21px,2.6vw,26px);line-height:1.5;margin:0 0 12px}
 .fb{font-size:19px;line-height:1.6;margin:0 0 12px}
-.ok{color:var(--green);font-weight:600}.bad{color:var(--ruby);font-weight:600}
+.ok{color:var(--green);font-weight:600}
+.stuck{margin-left:auto;background:none;border:0;color:var(--dim);font:16px 'Cormorant Garamond',serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 4px}
+#check{font-variant-numeric:tabular-nums}#check.short{background:transparent;color:var(--ink);border-color:rgba(216,208,189,.45);cursor:default}#check.over{background:var(--ruby);border-color:var(--ruby);color:#fff}
+#trail .blank{display:inline-block;width:2.4em;height:1.05em;border-bottom:2px solid rgba(216,208,189,.3);vertical-align:-3px;margin-right:.35em;transition:border-color .15s}
+#trail .blank.on{border-color:var(--gold)}#trail .blank.on.over{border-color:var(--ruby)}.bad{color:var(--ruby);font-weight:600}
 #toast{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px);z-index:5;background:rgba(40,8,14,.92);border:1px solid var(--ruby);padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;font-size:18px;text-align:center;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* home and pilgrimage pages */
+.card.wide{max-width:980px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.pcard{text-align:left;border-radius:12px;border:1px solid rgba(231,178,76,.4);background:rgba(0,0,0,.3);color:var(--ink);padding:12px 14px;cursor:pointer;font:16px/1.3 'Cormorant Garamond',serif;display:grid;gap:2px;min-height:44px}
+.pcard b{font-size:21px}.pcard span{color:var(--gold)}.pcard small{color:var(--dim);font-size:14px}
+@media(hover:hover){.pcard:hover{border-color:var(--gold)}}
+.cd{text-align:center;background:rgba(8,13,11,.6);border:1px solid rgba(231,178,76,.5);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.cd span{display:block;color:var(--dim);font-size:16px}.cd b{display:block;font:600 clamp(34px,7vw,52px)/1.1 'Cormorant Garamond',serif;color:var(--gold);font-variant-numeric:tabular-nums}.cd small{color:var(--dim);font-size:15px}
+.acts{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.waitbox{display:grid;gap:8px}.waitbox span{color:var(--dim)}.waitbox b{color:var(--gold);font-variant-numeric:tabular-nums;font-size:20px}
+.grat{stroke:#16303f;stroke-width:1;vector-effect:non-scaling-stroke}
+.land,.road{vector-effect:non-scaling-stroke}
 /* end */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
 .stats div{background:rgba(0,0,0,.3);border-radius:10px;padding:10px;text-align:center}
@@ -122,7 +139,10 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .map{background:rgba(0,0,0,.3);border-radius:10px;padding:12px 14px;max-height:28vh;overflow-y:auto;font-size:18px;line-height:1.6}
 .miss{background:rgba(208,66,87,.55);color:#fff;border-radius:3px}
-#end.linger .card{display:none}
+#end.linger .card,#pil.linger .card{display:none}
+#pilBack{display:none;margin:auto auto 6vh}#pil.linger #pilBack{display:inline-flex;align-items:center}
+.rec{color:var(--dim);font-size:16px;margin-top:6px!important}.rec b{color:var(--gold);font-weight:600}
+.road.lead{stroke:var(--gold);opacity:.9;animation:lead 1.6s ease-out}@keyframes lead{from{opacity:0}}
 #lingerBack{display:none;margin:auto auto 6vh}
 #end.linger #lingerBack{display:inline-flex;align-items:center}
 /* pilgrim map */
@@ -203,41 +223,48 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;
 </svg>
 
 
-<section class="screen on" id="setup">
+<section class="screen on" id="home">
   <div class="card">
     <h1>The Overgrown Nave</h1>
-    <p class="lede">Choose a text and set out. Each church on the road asks a little more of your memory: first archways, then first letters, then writing it out. The first stage takes one sitting; later stages open as the words begin to fade, because coming back then is what makes them stay.</p>
-    <span class="lab">Your pilgrimages: one per text</span>
-    <div class="row" id="lib" style="margin-bottom:8px"></div>
-    <div class="status" id="status"></div>
-    <div class="row" style="margin-top:18px">
-      <button class="btn" id="go">Begin</button>
-      <button class="btn ghost" id="openMap">Pilgrim map</button>
-      <button class="btn ghost" id="test">Recite it all now</button>
-    </div>
-    <details id="editor"><summary>Edit or paste the text</summary>
-    <input type="text" id="title" placeholder="Title" aria-label="Title" style="margin-bottom:8px">
-    <textarea id="txt" spellcheck="false" aria-label="Text to memorize"></textarea>
-    <div class="row" style="margin-top:8px"><button class="chip" id="save">Save to my texts</button><button class="chip" id="del" hidden>Delete</button><span class="small" id="saveNote"></span></div>
-    </details>
-    <details><summary>How it works, and backups</summary>
-      <p class="small">Each passage moves through four kinds of help: three archways, four trap-laden archways with the text veiled, typing only first letters, then writing it out. Clean answers take a step of help away; mistakes give one back. Once you have learned a passage, the game estimates when you will start to forget it and marks it fading when that time comes, so returning after a few days is worth far more than repeating it now. Finish with the whole text from memory to raise the building.</p>
-      <p class="small">Everything is stored in this browser only. Copy a backup now and then.</p>
+    <p class="lede">A pilgrimage for learning texts by heart</p>
+    <div id="inprog"></div>
+    <span class="lab" id="presetLab">Begin a pilgrimage</span>
+    <div class="row" id="presets"></div>
+    <span class="lab">Or bring your own text</span>
+    <input type="text" id="newTitle" placeholder="Title" aria-label="Title of your text" style="margin-bottom:8px">
+    <textarea id="newTxt" spellcheck="false" placeholder="Paste a prayer, poem or speech…" aria-label="Your text"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="newGo">Set out</button></div>
+    <details><summary>Backups</summary>
+      <p class="small">Everything is kept in this browser only. Copy a backup now and then, and paste it here on another device.</p>
       <div class="row"><button class="chip" id="backup">Copy backup</button><button class="chip" id="restoreBtn">Restore from pasted backup</button></div>
       <textarea id="restoreTxt" placeholder="Paste a backup here, then press Restore" style="min-height:70px;margin-top:8px"></textarea>
     </details>
   </div>
 </section>
 
-<section class="screen" id="atlas">
-  <div class="card">
-    <h2 id="atlasTitle">Where do you want to go next?</h2>
-    <p class="lede" style="margin:0" id="atlasLede"></p>
-    <div class="fig"><svg id="mapSvg" viewBox="0 0 1000 805" role="img" aria-label="Map of pilgrimage sites across Europe"></svg></div>
+<section class="screen" id="pil">
+  <div class="card wide">
+    <div class="row"><button class="leave" id="toHome">‹ All texts</button></div>
+    <h2 id="pilTitle"></h2>
+    <div class="fig"><svg id="mapSvg" viewBox="0 0 1000 805" role="img" aria-label="Pilgrimage map"></svg></div>
+    <div class="cd" id="countdown" hidden></div>
     <div class="detail" id="detail"></div>
-    <div class="sites" id="sites"></div>
-    <div class="row" style="margin-top:14px"><button class="btn ghost" id="atlasBack">Back</button><span class="small" id="tally"></span></div>
+    <div class="status" id="status"></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="test">Recite it all now</button></div>
+    <details id="editor"><summary>The text</summary>
+      <input type="text" id="title" placeholder="Title" aria-label="Title" style="margin-bottom:8px">
+      <textarea id="txt" spellcheck="false" aria-label="Text to memorize"></textarea>
+      <div class="row" style="margin-top:8px"><button class="chip" id="save">Save changes</button><button class="chip" id="del" hidden>Delete this text</button><span class="small" id="saveNote"></span></div>
+    </details>
+    <details><summary id="moreSum">Start over, or pick up from elsewhere</summary>
+      <div class="row" style="margin-top:6px"><button class="chip" id="reset">Start this pilgrimage over</button></div>
+      <div id="pickup">
+      <p class="small">Made this pilgrimage on another device, or lost your progress? Choose the stop you had reached.</p>
+      <div class="row"><select id="skipTo" aria-label="Stop to pick up from"></select><button class="chip" id="skipBtn">Pick up from here</button></div>
+      </div>
+    </details>
   </div>
+  <button class="btn" id="pilBack">Return to the map</button>
 </section>
 
 <section class="screen" id="play">
@@ -260,6 +287,7 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;
     <span class="lab" id="mapLab">Your recitation</span>
     <div class="map" id="map"></div>
     <div class="row" style="margin-top:18px">
+      <button class="btn" id="onward" hidden></button>
       <button class="btn" id="toAtlas">Where to next?</button>
       <button class="btn ghost" id="again">Another session</button>
       <button class="btn ghost" id="linger">Linger here</button>
@@ -274,6 +302,10 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Beta-testing switches: flip to false to hide a feature in a deployment.
+const FEATURES={
+  pickUp:true, // "Pick up from here": jump a pilgrimage ahead to a chosen stop (for testers who lost or moved their progress)
+};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const norm=w=>w.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const plain=w=>w.toLowerCase().replace(/[^\p{L}\p{N}'’-]/gu,'');
@@ -302,7 +334,7 @@ const rose=(cx,cy,r,n)=>[...Array.from({length:n},(_,k)=>[`M${cx} ${cy-r*.18}Q${
 /* ---------- the pilgrimage ---------- */
 const SITES=[
  {id:'tintern',name:'Tintern Abbey',map:'Tintern',place:'Wye Valley, Wales',lon:-2.68,lat:51.70,lab:['end',-16,10],need:{w:0,a:0.9},ivy:true,
-  fact:'Cistercian abbey founded in 1131, roofless since the Dissolution of the Monasteries in 1536. Wordsworth wrote lines a few miles above it. Here you clear the ivy rather than lay stone.',
+  fact:'Cistercian abbey founded in 1131, roofless since the Dissolution of the Monasteries in 1536. Wordsworth wrote lines a few miles above it.',
   draw:()=>({s:[box(140,650,240,280),box(620,650,240,280),box(380,420,240,510),tri(380,420,240,130),box(368,440,22,490),box(610,440,22,490),tri(366,440,26,46),tri(608,440,26,46)],
    k:[lan(500,800,150,340),lan(500,385,26,56),...[190,245,300,350,650,700,755,810].map(x=>lan(x,880,30,180))],w:[lan(500,930,70,120)]})},
  {id:'salisbury',name:'Salisbury Cathedral',map:'Salisbury',place:'Wiltshire, England',lon:-1.8,lat:51.07,lab:['start',16,14],need:{w:20,a:0.95},
@@ -310,6 +342,22 @@ const SITES=[
   draw:()=>({s:[`M100 660L130 610H870L900 660Z`,box(110,655,780,275),box(400,560,200,370),tri(400,560,200,90),box(456,372,88,200),tri(456,372,88,300),tri(446,372,18,70),tri(536,372,18,70),tri(104,660,16,50),tri(880,660,16,50)],
    w:[...[150,200,250,300,350,650,700,750,800,850].flatMap(x=>[lan(x,905,18,120),lan(x,760,14,70)]),lan(465,900,24,150),lan(500,900,26,175),lan(535,900,24,150),lan(482,520,12,90),lan(518,520,12,90),circ(500,615,24)],
    g:[[circ(500,615,20),'#5b83e0']]})},
+ {id:'durham',name:'Durham Cathedral',map:'Durham',place:'County Durham, England',lon:-1.58,lat:54.77,lab:['start',16,10],need:{w:0,a:0.9},
+  fact:'Begun in 1093 to house the shrine of St Cuthbert; the Venerable Bede lies here too. It stands on a wooded rock in a loop of the River Wear.',
+  draw:()=>({s:[[`M60 930Q150 870 250 845L760 845Q860 870 940 930Z`,'rock'],box(150,650,700,200),`M140 655L170 615H840L870 655Z`,box(150,470,72,185),box(230,470,72,185),tri(146,470,14,40),tri(212,470,14,40),tri(226,470,14,40),tri(292,470,14,40),box(500,330,130,330),box(494,318,142,16),tri(494,318,14,40),tri(622,318,14,40),box(780,600,80,250),tri(780,600,80,50)],
+   w:[...[340,380,420,460,660,700,740].flatMap(x=>[rnd(x,800,18,60),rnd(x,705,14,40)]),rnd(186,620,16,60),rnd(266,620,16,60),rnd(186,530,12,40),rnd(266,530,12,40),rnd(540,480,20,90),rnd(590,480,20,90),rnd(540,600,16,60),rnd(590,600,16,60),rnd(226,845,40,90),circ(820,700,26)],
+   g:rose(820,700,26,8)})},
+ {id:'walsingham',name:'Walsingham',map:'Walsingham',place:'Norfolk, England',lon:0.87,lat:52.89,lab:['start',16,10],need:{w:0,a:0.9},
+  fact:'England’s Nazareth. Tradition says that in 1061 Richeldis de Faverches built a copy of the Holy House of Nazareth here, and for centuries it was the great English shrine of Our Lady. The priory was dissolved in 1538; its great east window still stands alone in the grounds.',
+  draw:()=>({s:[box(140,870,220,60),box(640,885,60,45),box(360,420,280,510),tri(360,420,280,130),box(330,330,40,600),tri(330,330,40,70),box(630,330,40,600),tri(630,330,40,70),box(730,800,130,130),tri(722,800,146,70)],
+   k:[lan(500,900,170,430),lan(500,372,24,52)],
+   w:[lan(795,930,32,64),lan(760,880,14,40),lan(830,880,14,40)],
+   d:'<circle cx="795" cy="712" r="5" fill="#f0c062" filter="url(#glow)"/>'})},
+ {id:'canterbury',name:'Canterbury Cathedral',map:'Canterbury',place:'Kent, England',lon:1.08,lat:51.28,lab:['start',16,12],need:{w:0,a:0.9},
+  fact:'Seat of the Archbishops since St Augustine’s mission of 597. After Thomas Becket was murdered here in 1170 it became the greatest pilgrimage church in England, the goal of Chaucer’s Canterbury Tales.',
+  draw:()=>({s:[box(120,640,760,290),`M110 645L140 600H860L890 645Z`,box(130,400,75,245),box(212,400,75,245),tri(126,400,12,46),tri(197,400,12,46),tri(208,400,12,46),tri(279,400,12,46),box(470,250,120,400),box(464,240,132,12),tri(458,250,24,70),tri(578,250,24,70),box(780,600,90,330),tri(780,600,90,40)],
+   w:[lan(167,560,16,90),lan(250,560,16,90),lan(167,460,12,50),lan(250,460,12,50),lan(505,380,18,120),lan(555,380,18,120),lan(505,560,14,60),lan(555,560,14,60),...[330,370,410,630,670,710,750].flatMap(x=>[lan(x,880,16,100),lan(x,742,12,60)]),lan(209,930,46,100)],
+   g:[[lan(825,770,30,110),'#5b83e0']]})},
  {id:'msm',name:'Mont-Saint-Michel',map:'Mont-St-Michel',place:'Normandy, France',lon:-1.51,lat:48.64,lab:['end',-16,10],need:{w:20,a:0.95},sea:true,
   fact:'A tidal island abbey; monks have lived here since 966. The gilded Archangel Michael on the spire was placed in 1897.',
   draw:()=>{const hs=[[290,800],[350,750],[610,750],[670,800]];return{s:[[`M120 930Q260 860 330 760Q380 650 440 610H560Q620 650 670 760Q740 860 880 930Z`,'rock'],box(150,862,700,68),box(178,828,54,102),box(768,828,54,102),tri(172,828,66,44),tri(762,828,66,44),...hs.flatMap(([x,y])=>[box(x,y,44,44),tri(x-4,y,52,30)]),box(398,520,204,100),box(440,440,120,90),tri(440,440,120,56),box(482,330,36,115),tri(482,330,36,190)],
@@ -359,32 +407,47 @@ const SITES=[
 ];
 
 const BY=Object.fromEntries(SITES.map(s=>[s.id,s]));
-const EDGES=[['tintern','salisbury'],['salisbury','msm'],['msm','chartres'],['chartres','notre'],['notre','cologne'],['msm','santiago'],['santiago','sagrada'],['sagrada','florence'],['cologne','florence'],['florence','stpeter'],['stpeter','hagia']];
-// A pilgrimage belongs to one text. The first stage is done in one sitting; each later stage opens when the text first starts to fade.
-const LEGS=[['tintern','salisbury','msm'],null,['florence','stpeter'],['hagia']];
+const EDGES=[['tintern','salisbury'],['salisbury','durham'],['durham','walsingham'],['walsingham','canterbury'],['canterbury','msm'],['msm','chartres'],['chartres','notre'],['notre','cologne'],['msm','santiago'],['santiago','sagrada'],['sagrada','florence'],['cologne','florence'],['florence','stpeter'],['stpeter','hagia']];
+// A pilgrimage belongs to one text. Britain is one sitting; the crossing and every stage after it open only when the text first starts to fade.
+const BRITAIN=['tintern','salisbury','durham','walsingham','canterbury'];
+const LEGS=[BRITAIN,['msm'],['florence','stpeter'],['hagia']];
 const FORK={north:['chartres','notre','cologne'],south:['santiago','sagrada']};
-const CH={tintern:{kind:'tap'},salisbury:{kind:'letters'},msm:{kind:'write',thr:.9},
+const CH={tintern:{kind:'tap'},salisbury:{kind:'fade'},durham:{kind:'letters'},walsingham:{kind:'write'},canterbury:{kind:'recall',thr:.9},
+  msm:{kind:'recall',thr:.95},
   chartres:{kind:'recall',thr:.95},notre:{kind:'random'},cologne:{kind:'recall',thr:.98},
   santiago:{kind:'recall',thr:.95},sagrada:{kind:'random'},
   florence:{kind:'recall',thr:1},stpeter:{kind:'random'},hagia:{kind:'recall',thr:1}};
 const pct=x=>Math.round(x*100)+'%';
-const doesTxt=id=>{const c=CH[id];return {tap:'Meet each passage and walk it through three archways.',letters:'Trap archways, then first letters only, for every passage.',write:`Write out every passage, then the whole text from memory at ${pct(c.thr)}.`,recall:`The whole text from memory first. Whatever slips gets drilled, then recite again at ${pct(c.thr)}.`,random:'Every passage written out from memory, in a random order.'}[c.kind]};
-const LEG_STARTS=new Set(['tintern','chartres','santiago','florence','hagia']),LEG_ENDS=new Set(['msm','cologne','sagrada','stpeter','hagia']);
+const LEG_STARTS=new Set(['tintern','msm','chartres','santiago','florence','hagia']),LEG_ENDS=new Set(['canterbury','msm','cologne','sagrada','stpeter','hagia']);
+const CAPS={canterbury:1,msm:3,cologne:5,sagrada:5,stpeter:21}; // days: the longest a road stays shut
 const collection=()=>store.get('mm-sites',{}); // every site any pilgrimage has raised
 const pils=()=>store.get('mm-pil',{});
 const pilOf=id=>Object.assign({done:[],road:null,openAt:0},pils()[id]||{});
 function savePil(id,p){const a=pils();a[id]=p;store.set('mm-pil',a)}
-const routeOf=p=>[...LEGS[0],...(p.road?[...FORK[p.road],...LEGS[2],...LEGS[3]]:[])];
+const routeOf=p=>[...BRITAIN,'msm',...(p.road?[...FORK[p.road],...LEGS[2],...LEGS[3]]:[])];
 function where(p){
-  const now=Date.now(),first=LEGS[0].find(s=>!p.done.includes(s));
+  const now=Date.now(),first=BRITAIN.find(s=>!p.done.includes(s));
   if(first)return {site:first};
   const locked=now<p.openAt;
+  if(!p.done.includes('msm'))return {site:'msm',locked,openAt:p.openAt};
   if(!p.road)return {choose:true,locked,openAt:p.openAt};
   const nx=routeOf(p).find(s=>!p.done.includes(s));
   if(!nx)return {finished:true};
   return {site:nx,locked:LEG_STARTS.has(nx)&&locked,openAt:p.openAt};
 }
+function migratePils(){ // the first stage used to be Tintern, Salisbury (arches and letters) and Mont-Saint-Michel (the first full recitation)
+  const a=pils();let ch=false;
+  for(const id in a){const p=a[id];if(p.v===2)continue;const d=new Set(p.done||[]);
+    const beyond=['chartres','notre','cologne','santiago','sagrada','florence','stpeter','hagia'].some(s=>d.has(s));
+    if(d.has('salisbury'))d.add('durham');
+    if(d.has('msm')){d.add('durham');d.add('walsingham');d.add('canterbury');if(!beyond)d.delete('msm')}
+    p.done=[...BRITAIN,'msm',...FORK.north,...FORK.south,...LEGS[2],...LEGS[3]].filter(s=>d.has(s));
+    if(p.done.includes('canterbury'))p.revealed=true; // don't replay a reveal they never saw in this form
+    p.v=2;ch=true}
+  if(ch)store.set('mm-pil',a);
+}
 const fmtWhen=ts=>new Date(ts).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
+const fmtClock=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return (d?d+'d ':'')+p(h)+':'+p(m)+':'+p(x)};
 
 /* ---------- memory model: FSRS-6 with its default weights (py-fsrs) ---------- */
 const W=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
@@ -420,7 +483,99 @@ I believe in one, holy, catholic and apostolic Church. I confess one Baptism for
 const lib=()=>store.get('mm-lib',[]);
 const allTexts=()=>[...BUILTIN,...lib()];
 const ENDP=/[.;:?!]["'’”)\]]*$/,SOFT=/[,;:—–-]["'’”)\]]*$/;
-function parseText(text){ // tokens plus line and stanza ends
+/* ---------- chunker: splits a text into review-sized passages ----------
+   A minimum-cost segmentation: every possible break has a cost (sentence end cheap, mid-phrase dear,
+   splitting a rhyme pair or a refrain dearer), every passage a length cost around a target, and the
+   cheapest overall split wins. A "//" in the text (inline, or alone on a line) forces a break there. */
+const C_MULT=2.5,C_GLUE='\u0000',C_CEIL=22;
+const C_PIVOT=new Set('but yet so then thus therefore now'.split(' '));
+const C_STOP=new Set(`a an the and or but nor of to in on at by for with from is are was were be been it its
+his her hers my mine our ours your yours their theirs this that these those as so not no
+i me we us you he him she they them who whom which what
+can will shall may might must would should could do does did have has had
+et ac atque aut vel nec neque sed in ad de cum ex e a ab per pro sub super
+inter apud ante post propter sicut quia qui quae quod ut non est sunt
+tu te tibi nos nobis vos vobis me mihi`.split(/\s+/));
+const C_CONJ=new Set(['and','or','nor','but','who','which','that','when','while','because']),C_COORD=new Set(['and','or','nor','but']);
+const C_SENT=/[.!?]["'’”)\]]*$/,C_CLAUSE=/[.!?;:]["'’”)\]]*$/,C_DASH=/(—|–|--)$/,C_PUNCT=/[,.;:!?—–]$/;
+const cnorm=w=>w.toLowerCase().replace(/[^\p{L}\p{N}_']/gu,'');
+const pyRound=x=>{const f=Math.floor(x),d=x-f;return d>.5?f+1:d<.5?f:(f%2===0?f:f+1)};
+const cmedian=a=>[...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];
+function parseText(text){ // tokens, line and stanza ends, forced breaks, dash-glued words, verse or prose
+  const toks=[],lineEnd=new Set(),stanzaEnd=new Set(),forced=new Set(),glued=new Set();
+  const stanzas=text.replace(/\r/g,'').trim().split(/\n\s*\n/);
+  stanzas.forEach((st,si)=>{
+    const lines=[];let pend=false;
+    st.split('\n').forEach(l=>{const t=l.trim();if(!t.replace(/\/\//g,'').trim()){if(t.includes('//'))pend=true;return}lines.push({t,pend});pend=false}); // a "//" alone on a line still forces a break
+    lines.forEach(({t,pend},li)=>{
+      if(pend&&toks.length)forced.add(toks.length);
+      // attach a dash to the word before it; "freedom—and" becomes "freedom—" + "and", shown without a space
+      const line=t.replace(/[ \t]+(—|–|--)/g,'$1').replace(/(—|–|--)(?=[^\s\/])/g,'$1'+C_GLUE).replace(/\/\//g,' // ');
+      const ws=line.split(/\s+/).filter(Boolean),real=ws.filter(w=>w!=='//');let k=0;
+      for(const w of ws){
+        if(w==='//'){if(toks.length)forced.add(toks.length);continue}
+        k++;const le=k===real.length,se=le&&li===lines.length-1&&si<stanzas.length-1;
+        const parts=w.split(C_GLUE).filter(Boolean);
+        parts.forEach((p,pi)=>{const last=pi===parts.length-1;if(!last)glued.add(toks.length);toks.push(p);if(le&&last)lineEnd.add(toks.length-1);if(se&&last)stanzaEnd.add(toks.length-1)});
+      }
+    });
+  });
+  forced.delete(toks.length);
+  const lens=[];let cur=0;toks.forEach((_,i)=>{cur++;if(lineEnd.has(i)){lens.push(cur);cur=0}});
+  const verse=lens.length>2&&cmedian(lens)<=14;
+  if(!verse){const se=new Set();lineEnd.forEach(i=>{if(i<toks.length-1)se.add(i)});lineEnd.clear();stanzaEnd.clear();se.forEach(i=>stanzaEnd.add(i))} // long "lines" are paragraphs
+  return {toks,lineEnd,stanzaEnd,forced,glued,verse};
+}
+function rhymeKey(word){
+  const w=cnorm(word).replace(/'/g,''),g=[...w.matchAll(/[aeiouy]+/g)];if(!g.length)return w;
+  let x=g[g.length-1];if(g.length>1&&/^(?:es?|e[ds])$/.test(w.slice(x.index)))x=g[g.length-2];
+  return w.slice(x.index);
+}
+function rhymeSplits(t){
+  const ends=t.toks.map((_,i)=>i).filter(i=>t.lineEnd.has(i)),keys=ends.map(i=>rhymeKey(t.toks[i])),out=new Map();
+  ends.forEach((i,L)=>{let n=0;for(let a=Math.max(0,L-2);a<=L;a++)for(let b=L+1;b<Math.min(ends.length,a+4);b++)if(keys[a]===keys[b])n++;out.set(i,n)});
+  return out;
+}
+function boundaryCost(t,i,rsplit,rhymed){ // cost of breaking AFTER token i
+  const T=t.toks,w=T[i],le=t.lineEnd.has(i),se=t.stanzaEnd.has(i),verse=t.verse;let c;
+  if(C_SENT.test(w))c=0;else if(/[;:]["'’”)\]]*$/.test(w))c=1;else if(C_DASH.test(w))c=2;else if(/,["'’”)\]]*$/.test(w))c=5;
+  else{c=12;const nx=i+1<T.length?cnorm(T[i+1]):'';if(C_CONJ.has(nx))c=8;if(C_STOP.has(cnorm(w)))c+=6}
+  if(c===2||c===5){ // don't strand a tiny fragment on either side of a comma or dash
+    let k=i-1;while(k>=0&&!C_PUNCT.test(T[k]))k--;if(i-k<=2)c+=4;
+    let m=i+1;while(m<T.length-1&&!C_PUNCT.test(T[m]))m++;
+    if(m-i<=2&&/[,;:—–]$/.test(T[m])&&!C_COORD.has(cnorm(T[i+1])))c+=4;
+  }
+  if(c>0){let a=i;while(a>0&&!C_SENT.test(T[a-1]))a--;let b=i+1;while(b<T.length-1&&!C_SENT.test(T[b]))b++;if(b-a+1<=16)c+=6} // keep short sentences whole
+  if(verse&&!le)c+=2.5;
+  if(verse&&le&&c<=5)c*=.5;
+  if(verse&&rsplit&&rsplit.has(i)){const r=rsplit.get(i);c+=r;if(r===0&&rhymed)c-=3}
+  if(se)c-=3;
+  const before=new Set(T.slice(Math.max(0,i-5),i+1).map(cnorm).filter(x=>!C_STOP.has(x)));
+  if(T.slice(i+1,i+4).map(cnorm).filter(x=>!C_STOP.has(x)).some(x=>before.has(x)))c+=8; // refrains
+  if(i+1<T.length&&C_PIVOT.has(cnorm(T[i+1]))&&c<5)c-=2;
+  return c;
+}
+function chunkSpans(t,target){
+  const T=t.toks,n=T.length;if(!n)return [];
+  if(!target){const segs=[];let cur=0;T.forEach((w,i)=>{cur++;if(t.verse?t.lineEnd.has(i):/[,.;:!?]$/.test(w)){segs.push(cur);cur=0}});if(cur)segs.push(cur);
+    target=Math.max(8,Math.min(20,pyRound((t.verse?2:C_MULT)*cmedian(segs))))}
+  const cost=(i,j)=>{const k=j-i;let c=6*((k-target)/target)**2+(k>2*target?50:0);
+    if(k>C_CEIL)c+=.4*(k-C_CEIL)**2;if(k<.6*target)c+=.3*(.6*target-k)**2;
+    let stop=false;for(let x=i;x<j-2;x++)if(C_SENT.test(T[x])){stop=true;break}
+    if(stop){const s=i===0||C_CLAUSE.test(T[i-1])||t.forced.has(i),e=j===n||C_CLAUSE.test(T[j-1])||t.forced.has(j);if(!(s&&e))c+=6}
+    if(k<=2&&n>6)c+=10;return c};
+  const rsplit=t.verse?rhymeSplits(t):null,rhymed=!!rsplit&&rsplit.size>0&&[...rsplit.values()].filter(v=>v).length>=rsplit.size/3;
+  const best=new Array(n+1).fill(Infinity),back=new Array(n+1).fill(0),fl=[...t.forced];best[0]=0;
+  for(let j=1;j<=n;j++){
+    const bc=j<n?boundaryCost(t,j-1,rsplit,rhymed):0,floor=Math.max(0,...fl.filter(p=>p<j));
+    for(let i=Math.max(floor,j-2*target-5);i<j;i++){const c=best[i]+cost(i,j)+bc;if(c<best[j]){best[j]=c;back[j]=i}}
+  }
+  const P=[];for(let j=n;j>0;j=back[j])P.push({a:back[j],b:j});return P.reverse();
+}
+const splitPassages=t=>chunkSpans(t);
+
+/* ---------- the previous splitter, kept only to carry old progress over to the new passages ---------- */
+function legacyParse(text){
   const toks=[],lineEnd=new Set(),stanzaEnd=new Set(),counts=[];
   dashFix(text.replace(/\r/g,'')).split('\n').forEach(line=>{
     const ws=line.trim().split(/\s+/).filter(Boolean);
@@ -428,51 +583,53 @@ function parseText(text){ // tokens plus line and stanza ends
     toks.push(...ws);lineEnd.add(toks.length-1);counts.push(ws.length);
   });
   const sorted=[...counts].sort((x,y)=>x-y),med=sorted[sorted.length>>1]||0;
-  const verse=counts.length>=4&&med<=12&&counts.filter(c=>c<=14).length>=counts.length*.8;
-  return {toks,lineEnd,stanzaEnd,verse};
+  return {toks,lineEnd,stanzaEnd,verse:counts.length>=4&&med<=12&&counts.filter(c=>c<=14).length>=counts.length*.8};
 }
-function splitVerse(t){ // a line or two (usually a couplet), never across a stanza break
-  const P=[];let a=0,lines=0;
-  for(let i=0;i<t.toks.length;i++){
-    if(!t.lineEnd.has(i)&&i!==t.toks.length-1)continue;
-    lines++;const w=i-a+1;
-    if(i===t.toks.length-1||t.stanzaEnd.has(i)||w>=12||(lines>=2&&w>=6)||lines>=4){P.push({a,b:i+1});a=i+1;lines=0}
-  }
-  return P;
-}
-function splitProse(t){ // sentences; long ones break at a comma or dash, not mid-phrase
+function legacySplit(t){
   const P=[],T=t.toks;let a=0;
-  for(let i=0;i<T.length;i++){const len=i-a+1;
+  if(t.verse){let lines=0;for(let i=0;i<T.length;i++){if(!t.lineEnd.has(i)&&i!==T.length-1)continue;lines++;const w=i-a+1;
+    if(i===T.length-1||t.stanzaEnd.has(i)||w>=12||(lines>=2&&w>=6)||lines>=4){P.push({a,b:i+1});a=i+1;lines=0}}}
+  else for(let i=0;i<T.length;i++){const len=i-a+1;
     if(i===T.length-1||t.lineEnd.has(i)&&len>=3||(ENDP.test(T[i])&&len>=5)||(SOFT.test(T[i])&&len>=14&&!T.slice(i+1,i+4).some(w=>ENDP.test(w)))){P.push({a,b:i+1});a=i+1;continue}
-    if(len>=22){let j=i;while(j>a+5&&!SOFT.test(T[j]))j--;if(j<=a+5)j=i;P.push({a,b:j+1});a=j+1}
-  }
-  return P;
-}
-function splitPassages(t){
-  const P=t.verse?splitVerse(t):splitProse(t);
+    if(len>=22){let j=i;while(j>a+5&&!SOFT.test(T[j]))j--;if(j<=a+5)j=i;P.push({a,b:j+1});a=j+1}}
   if(P.length>1&&P[P.length-1].b-P[P.length-1].a<4&&!(t.verse&&t.stanzaEnd.has(P[P.length-2].b-1))){const l=P.pop();P[P.length-1].b=l.b}
   return P;
 }
+const passKeys=(toks,P)=>{const seen={};return P.map(p=>{const h=hash(toks.slice(p.a,p.b).map(norm).join(' '));seen[h]=(seen[h]||0)+1;return h+':'+seen[h]})};
+const wordRanges=(toks,P)=>{const idx=[];let c=0;toks.forEach(w=>{idx.push(c);if(norm(w))c++});idx.push(c);return P.map(p=>[idx[p.a],idx[p.b]])};
+
 let TX=null;
 function curText(){
   const text=$('#txt').value.trim();
   if(TX&&TX.text===text){TX.title=$('#title').value.trim()||'Untitled';return TX}
-  const pt=parseText(text);
-  TX=Object.assign(pt,{text,title:$('#title').value.trim()||'Untitled',key:hash(text)});
+  TX=Object.assign(parseText(text),{text,title:$('#title').value.trim()||'Untitled',key:hash(text)});
   TX.P=splitPassages(TX);
   TX.vocab=new Set(TX.toks.map(norm));
-  const seen={};TX.pk=TX.P.map(p=>{const h=hash(TX.toks.slice(p.a,p.b).map(norm).join(' '));seen[h]=(seen[h]||0)+1;return h+':'+seen[h]});
+  TX.pk=passKeys(TX.toks,TX.P);
   return TX;
 }
 // line-aware rendering of a span of the text
-const sep=(t,j)=>t.verse&&t.lineEnd.has(j)?(t.stanzaEnd.has(j)?'<br><br>':'<br>'):' ';
+const sep=(t,j)=>t.glued&&t.glued.has(j)?'':t.verse&&t.lineEnd.has(j)?(t.stanzaEnd.has(j)?'<br><br>':'<br>'):' ';
 function spanHTML(t,a,b,cls){let h='';for(let j=a;j<b;j++)h+=`<span class="${cls(j)}">${esc(t.toks[j])}</span>`+(j<b-1?sep(t,j):'');return h}
 const memKey=k=>'mm-mem-'+k;
 const MDEF={intro:false,lvl:0,reps:0,S:0,D:5,last:0,lapses:0};
+function inherited(t,i,pm){ // a new passage takes the weakest memory of the old passages it overlaps
+  if(!t.legacy){const lt=legacyParse(t.text),LP=legacySplit(lt);t.legacy={keys:passKeys(lt.toks,LP),wr:wordRanges(lt.toks,LP)};t.wr=wordRanges(t.toks,t.P)}
+  const [wa,wb]=t.wr[i],olds=[];
+  t.legacy.wr.forEach(([a,b],j)=>{if(a<wb&&b>wa)olds.push(pm[t.legacy.keys[j]])});
+  if(!olds.length||olds.some(o=>!o||!o.intro))return null;
+  const m=Object.assign({},MDEF,{intro:true,lvl:Math.min(...olds.map(o=>o.lvl))});
+  if(olds.every(o=>o.reps))Object.assign(m,{reps:Math.min(...olds.map(o=>o.reps)),S:Math.min(...olds.map(o=>o.S)),D:Math.max(...olds.map(o=>o.D)),last:Math.min(...olds.map(o=>o.last)),lapses:Math.max(...olds.map(o=>o.lapses||0))});
+  else m.lvl=Math.min(m.lvl,2);
+  return m;
+}
 function loadMem(t){
   const pm=store.get('mm-pm',{});
-  if(!t.pk.some(k=>pm[k])){const old=store.get(memKey(t.key),null);if(old&&old.length===t.P.length)return old.map(m=>Object.assign({},MDEF,m))} // carry over earlier saves
-  return t.pk.map(k=>Object.assign({},MDEF,pm[k]||{}));
+  if(!t.pk.some(k=>pm[k])){const old=store.get(memKey(t.key),null);if(old&&old.length===t.P.length)return old.map(m=>Object.assign({},MDEF,m))} // the oldest saves
+  let moved=false;
+  const out=t.pk.map((k,i)=>{if(pm[k])return Object.assign({},MDEF,pm[k]);const m=inherited(t,i,pm);if(m){moved=true;return m}return Object.assign({},MDEF)});
+  if(moved)saveMem(t,out);
+  return out;
 }
 function saveMem(t,m){const pm=store.get('mm-pm',{});t.pk.forEach((k,i)=>pm[k]=m[i]);store.set('mm-pm',pm)}
 const pState=(m,now)=>!m.intro?'unseen':(!m.reps||m.lvl<3)?'learning':recall(m,now)<.9?'fading':'secure';
@@ -562,7 +719,8 @@ function siteProgress(t,mem,ses,kind){ // fraction of the current site's stone l
   const tot=t.toks.length||1;let s=0;
   t.P.forEach((p,i)=>{const m=mem[i],v=ses&&ses.st[i];let x=0;
     if(kind==='tap')x=m.lvl>=1?1:m.intro?.3:0;
-    else if(kind==='letters')x=Math.max(0,Math.min(1,(m.lvl-1)/2));
+    else if(kind==='fade')x=m.lvl>=2?1:m.lvl>=1?.3:0;
+    else if(kind==='letters')x=m.lvl>=3?1:m.lvl>=2?.3:0;
     else if(kind==='write')x=(m.reps&&m.lvl>=3)||(v&&v.secured)?1:m.lvl>=3?.6:m.lvl/3*.5;
     else x=v&&v.secured?1:0;
     s+=(p.b-p.a)*x});
@@ -580,20 +738,32 @@ function preview(){
 }
 
 /* ---------- screens ---------- */
-function screen(id){$$('.screen').forEach(s=>{s.classList.toggle('on',s.id===id);s.scrollTop=0});$('#end').classList.remove('linger')}
+function screen(id){$$('.screen').forEach(s=>{s.classList.toggle('on',s.id===id);s.scrollTop=0});$('#end').classList.remove('linger');$('#pil').classList.remove('linger');if(id!=='pil')clearInterval(cdTimer)}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),5000)}
 
-let curId=store.get('mm-cur','b-confiteor'),sel=null;
-function renderLib(){
-  const P=pils();
-  $('#lib').innerHTML=allTexts().map(t=>{const p=P[t.id],n=p&&p.done?p.done.length:0;return `<button class="chip" data-id="${esc(t.id)}" aria-pressed="${t.id===curId}">${esc(t.title)}${n?` · ${n} stop${n>1?'s':''}`:''}</button>`}).join('')+`<button class="chip" data-id="new">New text</button>`;
-  $('#del').hidden=!lib().some(t=>t.id===curId);
+let curId=store.get('mm-cur','b-confiteor'),sel=null,cdTimer=0;
+const started=id=>{const p=pils()[id];if(p&&p.done&&p.done.length)return true;const t=allTexts().find(x=>x.id===id);if(!t||!t.text)return false;
+  const toks=parseText(t.text);toks.P=splitPassages(toks);const pk=passKeys(toks.toks,toks.P),pm=store.get('mm-pm',{});return pk.some(k=>pm[k]&&pm[k].intro)};
+function statusLine(id){
+  const p=pilOf(id),w=where(p),now=Date.now();
+  if(w.finished)return 'Journey complete';
+  if(w.choose)return w.locked?`The road ahead opens in ${fmtClock(w.openAt-now)}`:'A fork in the road';
+  if(w.locked)return `${BY[w.site].name} opens in ${fmtClock(w.openAt-now)}`;
+  return `Next: ${BY[w.site].name}`;
 }
-function pickText(id){
-  if(id==='new'){curId='new';$('#title').value='';$('#txt').value='';$('#txt').placeholder='Paste or type the text you want to learn.'}
-  else{const t=allTexts().find(x=>x.id===id);if(!t)return;curId=id;$('#title').value=t.title;$('#txt').value=t.text;$('#txt').placeholder=t.paste?'Paste the 2011 Missal text of the Creed here. It will be kept in this browser.':''}
-  const ed=allTexts().find(x=>x.id===curId);$('#editor').open=curId==='new'||!!(ed&&!ed.text);
-  store.set('mm-cur',curId);$('#saveNote').textContent='';renderLib();renderSetup();
+function renderHome(){
+  const T=allTexts(),go=T.filter(t=>started(t.id)),rest=T.filter(t=>!started(t.id));
+  $('#inprog').innerHTML=go.length?`<span class="lab">Under way</span><div class="cards">${go.map(t=>{const p=pilOf(t.id),n=p.done.filter(s=>BRITAIN.includes(s)).length;
+    return `<button class="pcard" data-open="${esc(t.id)}"><b>${esc(t.title)}</b><span>${esc(statusLine(t.id))}</span><small>${n<5?`${n} of 5 in Britain`:`${p.done.length} churches`}</small></button>`}).join('')}</div>`:'';
+  $('#presets').innerHTML=rest.map(t=>`<button class="chip" data-open="${esc(t.id)}">${esc(t.title)}</button>`).join('');
+  $('#presetLab').hidden=!rest.length;
+}
+function openText(id){
+  const t=allTexts().find(x=>x.id===id);if(!t)return;
+  curId=id;store.set('mm-cur',id);$('#title').value=t.title;$('#txt').value=t.text;
+  $('#txt').placeholder=t.paste?'Paste the text here. It will be kept in this browser.':'';
+  $('#editor').open=!t.text;$('#saveNote').textContent='';$('#del').hidden=!lib().some(x=>x.id===id);
+  toPil();
 }
 function ensureSaved(){ // a pilgrimage needs a stable text to belong to
   const title=$('#title').value.trim()||'Untitled',text=$('#txt').value.trim();
@@ -601,34 +771,27 @@ function ensureSaved(){ // a pilgrimage needs a stable text to belong to
   if(own&&(own.text!==text||own.title!==title)){const L=lib();const o=L.find(x=>x.id===curId);o.text=text;o.title=title;store.set('mm-lib',L)}
   else if(!own&&!(bi&&bi.text===text)){const L=lib();curId='u-'+Date.now().toString(36);L.push({id:curId,title,text});store.set('mm-lib',L);store.set('mm-cur',curId)}
 }
-function routeStrip(p){
-  const w=where(p),r=p.road?routeOf(p):[...LEGS[0],'fork'];
-  return r.map(id=>{
-    if(id==='fork')return `<span class="stop${w.choose?' cur':''}">${w.choose?(w.locked?`Choose a road · opens ${fmtWhen(w.openAt)}`:'Choose a road'):'A fork in the road'}</span>`;
-    const done=p.done.includes(id),cur=w.site===id;
-    if(done)return `<button class="stop done" data-replay="${id}" title="Replay ${esc(BY[id].name)}">✓ ${esc(BY[id].map)}</button>`;
-    return `<span class="stop${cur?' cur':''}">${esc(BY[id].map)}${cur&&w.locked?` · opens ${fmtWhen(w.openAt)}`:''}</span>`}).join('<span class="arrow">›</span>')+(p.done.length?'<span class="small" style="flex-basis:100%">Tap a finished church to replay it.</span>':'');
-}
-function renderSetup(){
-  const t=curText(),now=Date.now(),st=$('#status');
-  if(t.toks.length<4){st.innerHTML='<span class="small">Give it at least a few words.</span>';$('#go').disabled=true;$('#test').disabled=true;renderLib();scene(0);return}
-  $('#go').disabled=false;
-  const p=pilOf(curId),w=where(p);
-  loadSite(siteFor(p));
-  const mem=loadMem(t),states=mem.map(m=>pState(m,now)),c=k=>states.filter(s=>s===k).length;
-  const learned=mem.filter(m=>m.reps).map(dueAt),nextFade=learned.length?Math.min(...learned):0;
-  $('#test').disabled=!mem.some(m=>m.intro);
-  let nextLine;
-  if(w.finished)nextLine='This pilgrimage is complete, for now. Keep it alive by practising when passages fade.';
-  else if(w.choose)nextLine=w.locked?`The road onward opens ${fmtWhen(w.openAt)}, ${fmtSpan(w.openAt-now)}. Coming back after a gap is what makes it stick.`:'The fork is open. Choose your road on the map.';
-  else if(w.locked)nextLine=`${esc(BY[w.site].name)} opens ${fmtWhen(w.openAt)}, ${fmtSpan(w.openAt-now)}.`;
-  else nextLine=`<b>Next: ${esc(BY[w.site].name)}.</b> ${doesTxt(w.site)}`;
-  st.innerHTML=`<div class="route">${routeStrip(p)}</div><p style="margin:10px 0 6px">${nextLine}</p>
-    <div class="cells">${t.P.map((q,i)=>`<span class="cell ${states[i]}" style="flex:${q.b-q.a}" title="Passage ${i+1}: ${states[i]}"></span>`).join('')}</div>
-    <div class="legend"><span><i style="background:#3a3a33"></i>Not yet met ${c('unseen')}</span><span><i style="background:var(--gold)"></i>Learning ${c('learning')}</span><span><i style="background:var(--green)"></i>Secure ${c('secure')}</span><span><i style="background:var(--ruby)"></i>Fading ${c('fading')}</span></div>
-    <p class="small" style="margin:8px 0 0">${p.done.length||mem.some(m=>m.intro)?`<button class="chip" id="reset" style="float:right;margin:0 0 6px 8px">Start over</button>`:''}${t.toks.length} words in ${t.P.length} passages. ${c('fading')?`${c('fading')} fading now.`:nextFade?`Next fade ${fmtSpan(nextFade-now)}.`:''} Today: ${xpToday()} XP.</p>`;
-  $('#go').textContent=w.finished?'Practise':w.choose?(w.locked?'Practise while you wait':'Choose your road'):w.locked?'Practise while you wait':p.done.length||mem.some(m=>m.intro)?`Continue to ${BY[w.site].map}`:'Begin the pilgrimage';
-  renderLib();preview();
+function toPil(focus,from){screen('pil');renderPil(focus,from)}
+function renderPil(focus,from){
+  const t=curText(),now=Date.now(),p=pilOf(curId),w=where(p);
+  $('#pilTitle').textContent=t.title;
+  loadSite(siteFor(p));preview();
+  const ok=t.toks.length>=4;$('#test').disabled=!ok;
+  const mem=ok?loadMem(t):[],states=mem.map(m=>pState(m,now)),c=k=>states.filter(s=>s===k).length;
+  $('#test').hidden=!mem.some(m=>m.intro);
+  $('#status').innerHTML=ok?`<div class="cells">${t.P.map((q,i)=>`<span class="cell ${states[i]}" style="flex:${q.b-q.a}" title="Passage ${i+1}: ${states[i]}"></span>`).join('')}</div>
+    <div class="legend"><span><i style="background:#3a3a33"></i>Not yet met ${c('unseen')}</span><span><i style="background:var(--gold)"></i>Learning ${c('learning')}</span><span><i style="background:var(--green)"></i>Secure ${c('secure')}</span><span><i style="background:var(--ruby)"></i>Fading ${c('fading')}</span></div>`
+    :'<span class="small">Add the text below to begin.</span>';
+  if(!ok)$('#editor').open=true;
+  $('#reset').hidden=!(p.done.length||mem.some(m=>m.intro));
+  sel=w.site||(w.choose?FORK.north[0]:p.done[p.done.length-1]||'tintern');
+  const reveal=p.done.includes('canterbury')&&!p.revealed;
+  if(focus&&BY[focus]&&!reveal)sel=focus;
+  drawMap(reveal?'britain':viewFor(p));
+  if(from&&focus&&!reveal){const r=$(`#mapSvg .road[data-e="${from}-${focus}"]`);if(r&&!RM)r.classList.add('lead')}
+  renderDetail();
+  if(reveal){p.revealed=true;savePil(curId,p);setTimeout(()=>zoomTo('west',RM?0:2600,()=>{renderDetail()}),RM?0:700)}
+  clearInterval(cdTimer);cdTimer=setInterval(tickCountdown,1000);tickCountdown();
 }
 
 /* ---------- map ---------- */
@@ -644,30 +807,83 @@ const LANDS=[
 ];
 const proj=(lon,lat)=>[+((lon+11)*23.8).toFixed(1),+((58-lat)*35).toFixed(1)];
 
+const VIEWS={britain:[120,80,260,209.3],west:[0,90,620,499.1],europe:[0,0,1000,805]};
+const viewFor=p=>p.done.includes('stpeter')?'europe':p.done.includes('canterbury')?'west':'britain';
+let view=VIEWS.europe.slice();
 function nodeState(p,id){
   const w=where(p);if(p.done.includes(id))return 'built';
   if(w.site===id)return w.locked?'wait':'open';
   if(w.choose&&(id===FORK.north[0]||id===FORK.south[0]))return w.locked?'wait':'open';
   return 'locked';
 }
-function renderMap(){
-  const p=pilOf(curId),w=where(p),col=collection(),t=curText();
-  $('#atlasTitle').textContent=w.choose&&!w.locked?'Where do you want to go next?':`${t.title}: the road so far`;
-  $('#atlasLede').textContent=w.choose?(w.locked?`The fork opens ${fmtWhen(w.openAt)}. Northern road: three Gothic cathedrals. The Camino: two stops, Santiago and Barcelona. Both lead to Florence.`:'Northern road: Chartres, Paris and Cologne. The Camino: Santiago and Barcelona. Both lead to Florence.'):'Each pilgrimage belongs to one text. Gold stops are done on this one; a pale ring means another of your texts has raised that site.';
+function drawMap(v){
+  const p=pilOf(curId),col=collection();
   const land=LANDS.map(a=>{let d='';for(let i=0;i<a.length;i+=2){const[x,y]=proj(a[i],a[i+1]);d+=(i?'L':'M')+x+' '+y}return `<path class="land" d="${d}Z"/>`}).join('');
-  const grat=[-10,0,10,20,30].map(l=>{const[x]=proj(l,0);return `<path d="M${x} 0V805" stroke="#16303f" stroke-width="1"/>`}).join('')+[55,50,45,40].map(l=>{const[,y]=proj(0,l);return `<path d="M0 ${y}H1000" stroke="#16303f" stroke-width="1"/>`}).join('');
-  const roads=EDGES.map(([a,b])=>{const[x1,y1]=proj(BY[a].lon,BY[a].lat),[x2,y2]=proj(BY[b].lon,BY[b].lat),mx=(x1+x2)/2+(y2-y1)*.12,my=(y1+y2)/2-(x2-x1)*.12;return `<path class="road${p.done.includes(a)&&p.done.includes(b)?' open':''}" d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}"/>`}).join('');
-  const nodes=SITES.map(s=>{const[x,y]=proj(s.lon,s.lat),[an,dx,dy]=s.lab,st=nodeState(p,s.id),other=col[s.id]&&!p.done.includes(s.id);return `<g class="node ${st}${other?' col':''}${sel===s.id?' sel':''}" data-id="${s.id}" tabindex="0" role="button" aria-label="${esc(s.name)}"><circle class="halo" cx="${x}" cy="${y}" r="16"/><circle class="dot" cx="${x}" cy="${y}" r="9"/><text x="${x+dx}" y="${y+dy}" text-anchor="${an}">${esc(s.map)}</text></g>`}).join('');
-  const rose=`<g transform="translate(70 720)" fill="#3b4f5c"><path d="M0 -42L8 0 0 42-8 0Z"/><path d="M-42 0L0 8 42 0 0-8Z" opacity=".6"/><text y="-50" text-anchor="middle" font-size="22" fill="#6f8796" font-family="Cormorant Garamond">N</text></g>`;
-  $('#mapSvg').innerHTML=`<rect width="1000" height="805" fill="#0b1a24"/>${grat}${land}${roads}${rose}${nodes}`;
-  const lab={built:'Done',open:'Next',wait:'Opens later',locked:'Further on'};
-  $('#sites').innerHTML=SITES.map(s=>{const st=nodeState(p,s.id);return `<button class="site ${st==='built'?'built':st==='locked'?'locked':''}" data-id="${s.id}" aria-pressed="${sel===s.id}">${esc(s.name)}<small>${lab[st]}${col[s.id]&&st!=='built'?' · raised by another text':''}</small></button>`}).join('');
-  const s=BY[sel],st=nodeState(p,sel),fork=w.choose&&!w.locked&&(sel===FORK.north[0]||sel===FORK.south[0]);
-  $('#detail').innerHTML=`<div><h3>${esc(s.name)}</h3><p class="small">${esc(s.place)} · ${lab[st]}${st==='wait'?` · opens ${fmtWhen(w.openAt)}`:''}</p><p>${esc(s.fact)}</p><p class="small">Here: ${doesTxt(sel)}</p></div>${fork?`<button class="btn" id="takeRoad">Take this road</button>`:st==='built'?`<button class="btn ghost" id="replay">Replay this church</button>`:''}`;
-  $('#tally').textContent=`This pilgrimage: ${p.done.length} of ${routeOf(p).length+(p.road?0:3)} · all texts: ${Object.keys(col).length} of ${SITES.length} sites raised`;
+  const grat=[-10,0,10,20,30].map(l=>{const[x]=proj(l,0);return `<path class="grat" d="M${x} 0V805"/>`}).join('')+[55,50,45,40].map(l=>{const[,y]=proj(0,l);return `<path class="grat" d="M0 ${y}H1000"/>`}).join('');
+  const roads=EDGES.map(([a,b])=>{const[x1,y1]=proj(BY[a].lon,BY[a].lat),[x2,y2]=proj(BY[b].lon,BY[b].lat),mx=(x1+x2)/2+(y2-y1)*.12,my=(y1+y2)/2-(x2-x1)*.12;return `<path class="road${p.done.includes(a)&&p.done.includes(b)?' open':''}" data-e="${a}-${b}" d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}"/>`}).join('');
+  const nodes=SITES.map(s=>{const[x,y]=proj(s.lon,s.lat),[an,dx,dy]=s.lab,st=nodeState(p,s.id),other=col[s.id]&&!p.done.includes(s.id);
+    return `<g class="node ${st}${other?' col':''}${sel===s.id?' sel':''}" data-id="${s.id}" data-x="${x}" data-y="${y}" data-dx="${dx}" data-dy="${dy}" tabindex="0" role="button" aria-label="${esc(s.name)}"><circle class="halo" cx="${x}" cy="${y}"/><circle class="dot" cx="${x}" cy="${y}"/><text text-anchor="${an}">${esc(s.map)}</text></g>`}).join('');
+  $('#mapSvg').innerHTML=`<rect x="-500" y="-500" width="2000" height="1805" fill="#0b1a24"/>${grat}${land}${roads}${nodes}`;
+  setView(VIEWS[v]);
 }
-function openAtlas(){const p=pilOf(curId),w=where(p);sel=w.site||(w.choose?FORK.north[0]:p.done[p.done.length-1]||'tintern');renderMap();screen('atlas')}
-function choose(id){sel=id;renderMap()}
+function setView(vb){ // labels and dots keep their on-screen size at any zoom
+  view=vb.slice();const k=vb[2]/1000,svg=$('#mapSvg');svg.setAttribute('viewBox',vb.join(' '));
+  svg.querySelectorAll('.node').forEach(g=>{const x=+g.dataset.x,y=+g.dataset.y;
+    g.querySelector('.dot').setAttribute('r',9*k);g.querySelector('.halo').setAttribute('r',16*k);
+    const tx=g.querySelector('text');tx.setAttribute('x',x+g.dataset.dx*k);tx.setAttribute('y',y+g.dataset.dy*k);tx.style.fontSize=30*k+'px';tx.style.strokeWidth=7*k+'px'});
+}
+function zoomTo(v,ms,done){
+  const a=view.slice(),b=VIEWS[v],t0=performance.now();
+  if(!ms){setView(b);done&&done();return}
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+  const step=now=>{const f=Math.min(1,(now-t0)/ms),e=ease(f);setView(a.map((x,i)=>x+(b[i]-x)*e));if(f<1)requestAnimationFrame(step);else done&&done()};
+  requestAnimationFrame(step);
+}
+function tickCountdown(){
+  if(!$('#pil').classList.contains('on'))return clearInterval(cdTimer);
+  const p=pilOf(curId),w=where(p),cd=$('#countdown'),now=Date.now();
+  const show=!!w.locked&&view[2]>300;
+  cd.hidden=!show;
+  if(show)cd.innerHTML=`<span>${w.site==='msm'?'The crossing opens in':'The road ahead opens in'}</span><b>${fmtClock(w.openAt-now)}</b><small>${esc(fmtWhen(w.openAt))}</small>`;
+  const dc=$('#detailClock');if(dc&&w.openAt)dc.textContent=fmtClock(w.openAt-now);
+  if(w.openAt&&now>=w.openAt&&cd.dataset.was==='locked'){cd.dataset.was='';renderPil();return}
+  cd.dataset.was=w.locked?'locked':'';
+}
+function renderDetail(){
+  const p=pilOf(curId),w=where(p),s=BY[sel],st=nodeState(p,sel),t=curText(),ok=t.toks.length>=4;
+  const fork=w.choose&&!w.locked&&(sel===FORK.north[0]||sel===FORK.south[0]);
+  let act='';
+  if(!ok)act='';
+  else if(st==='built')act=`<button class="btn ghost" data-act="replay">Return to ${esc(s.map)}</button><button class="btn ghost" data-act="linger">Linger at ${esc(s.map)}</button>`;
+  else if(st==='open'&&w.site===sel)act=`<button class="btn" data-act="play">${p.done.length||loadMem(t).some(m=>m.intro)?'Go to':'Begin at'} ${esc(s.map)}</button>`;
+  else if(fork)act=`<button class="btn" data-act="road">Take this road</button>`;
+  else if(st==='wait')act=`<div class="waitbox"><div class="row"><button class="btn" data-act="remind">Remind me</button><button class="btn ghost" data-act="practice">Practise meanwhile</button></div></div>`;
+  if(w.finished&&ok&&st!=='wait')act+=`<button class="btn ghost" data-act="practice">Practise</button>`;
+  const rc=st==='built'&&(p.rec||{})[sel],sealed=(collection()[sel]||{}).seal;
+  const best=rc&&[rc.acc!=null?`${pct(rc.acc)} recited`:'',rc.slips!=null?(rc.slips?`${rc.slips} slip${rc.slips>1?'s':''}`:'no slips'):'',rc.secs?clock(rc.secs):''].filter(Boolean).join(', ');
+  const rec=rc?`<p class="rec">${rc.n>1?`Raised ${rc.n} times`:'Raised once'}, last ${ago(rc.last)}.${best?` Best: <b>${best}</b>.`:''}${sealed?' <b>Gold seal.</b>':''}</p>`:'';
+  $('#detail').innerHTML=`<div><h3>${esc(s.name)}</h3><p class="small">${esc(s.place)}</p><p>${esc(s.fact)}</p>${rec}</div><div class="acts">${act}</div>`;
+  $$('#mapSvg .node').forEach(g=>g.classList.toggle('sel',g.dataset.id===sel));
+}
+function choose(id){sel=id;renderDetail()}
+const clock=secs=>Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+const ago=ts=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(ts).setHours(0,0,0,0))/DAY);return d<=0?'today':d===1?'yesterday':d<14?`${d} days ago`:d<60?`${Math.round(d/7)} weeks ago`:`${Math.round(d/30)} months ago`};
+function linger(id){loadSite(id);scene(1);$('#pil').classList.add('linger');$('#pil').scrollTop=0}
+function unlinger(){$('#pil').classList.remove('linger');loadSite(siteFor(pilOf(curId)));preview()}
+function record(site,g){ // a few numbers per church, kept with the pilgrimage
+  const p=pilOf(curId),R=p.rec||(p.rec={}),r=R[site]||(R[site]={n:0}),secs=Math.round((Date.now()-S.t0)/1000);
+  r.n++;r.last=Date.now();r.secs=r.secs?Math.min(r.secs,secs):secs;r.slips=r.slips!=null?Math.min(r.slips,S.slips):S.slips;
+  if(g)r.acc=Math.max(r.acc||0,g.acc);
+  savePil(curId,p);
+}
+function remind(){
+  const w=where(pilOf(curId));if(!w.openAt)return;
+  const z=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//The Overgrown Nave//EN','BEGIN:VEVENT',`UID:${Date.now()}@overgrown-nave`,`DTSTAMP:${z(Date.now())}`,`DTSTART:${z(w.openAt)}`,`DTEND:${z(w.openAt+9e5)}`,
+    `SUMMARY:The Overgrown Nave: ${curText().title.replace(/[,;\\]/g,' ')}`,`DESCRIPTION:The road ahead is open. ${location.href.split('#')[0]}`,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:The road ahead is open','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='overgrown-nave.ics';document.body.appendChild(a);a.click();a.remove();toast('Calendar reminder saved. Open it to add it to your calendar.')}
+  catch(e){toast(`The road opens ${fmtWhen(w.openAt)}.`)}
+}
 
 /* ---------- grading ---------- */
 function lev1(a,b){ // edit distance <= 1 ?
@@ -699,7 +915,7 @@ const marked=(t,a,b,hit)=>spanHTML(t,a,b,j=>hit[j-a]?'':'miss');
 
 
 /* ---------- session ---------- */
-const MODES=['Three archways','Trap archways','First letters','Write it out'];
+const MODES=['','','First letter only','What comes next?'];
 let S=null;
 const saveS=()=>{if(!S.replay)return saveMem(S.t,S.mem);saveMem(S.t,S.mem.map((m,i)=>Object.assign({},m,S.orig[i])))}; // a replay feeds memory but keeps your real help levels
 const stv=i=>S.st[i]||(S.st[i]={wait:0,secured:false,first:true,fails:0});
@@ -709,9 +925,9 @@ function startSession(mode,replaySite){
   if(mode==='site'&&(w.locked||w.choose||w.finished))mode='practice';
   if(replaySite)mode='replay';
   const site=mode==='site'?w.site:mode==='replay'?replaySite:null;
-  S={replay:mode==='replay',t,mem,st:t.P.map(()=>null),tasks:0,xp:0,t0:now,finalOK:false,fails:0,task:null,mode,site,kind:site?CH[site].kind:'practice',thr:site?CH[site].thr||0:0,fixQ:[],order:t.P.map(()=>Math.random())};
+  S={replay:mode==='replay',t,mem,st:t.P.map(()=>null),tasks:0,xp:0,t0:now,finalOK:false,fails:0,task:null,mode,site,kind:site?CH[site].kind:'practice',thr:site?CH[site].thr||0:0,fixQ:[],slips:0,order:t.P.map(()=>Math.random())};
   if(site)loadSite(site);
-  if(S.replay){const lv={tap:0,letters:1,write:3,random:3,recall:3}[S.kind];S.orig=mem.map(m=>({lvl:m.lvl,intro:m.intro}));S.mem=mem.map(m=>Object.assign({},m,{lvl:lv,intro:S.kind!=='tap'}))}
+  if(S.replay){const lv={tap:0,fade:1,letters:2,write:3,random:3,recall:3}[S.kind];S.orig=mem.map(m=>({lvl:m.lvl,intro:m.intro}));S.mem=mem.map(m=>Object.assign({},m,{lvl:lv,intro:S.kind!=='tap'}))}
   if(S.kind==='recall'||mode==='test')S.queueCheck=true;
   if(S.kind==='practice'&&mode!=='test'){
     const due=t.P.map((_,i)=>i).filter(i=>mem[i].intro&&pState(mem[i],now)!=='secure');
@@ -725,6 +941,7 @@ function needs(i){
   const m=S.mem[i],v=S.st[i];
   switch(S.kind){
     case 'tap':return m.lvl<1;
+    case 'fade':return m.lvl<2;
     case 'letters':return m.lvl<3;
     case 'write':return S.replay?!(v&&v.secured):!(m.reps&&m.lvl>=3)&&!(v&&v.secured);
     case 'recall':case 'random':return !(v&&v.secured);
@@ -742,7 +959,7 @@ function next(){
   if(ready.length){ready.sort(S.kind==='random'?(x,y)=>S.order[x]-S.order[y]:(x,y)=>mem[x].lvl-mem[y].lvl||x-y);return render({type:'drill',i:ready[0]})}
   if(act.length){act.sort((x,y)=>stv(x).wait-stv(y).wait);return render({type:'drill',i:act[0]})}
   if(fresh.length)return render({type:'intro',i:fresh[0]});
-  if(['write','recall','practice'].includes(S.kind)&&!S.finalOK)return render({type:'whole',first:false});
+  if((S.kind==='recall'||S.kind==='practice'||(S.kind==='write'&&S.thr))&&!S.finalOK)return render({type:'whole',first:false});
   completeSite(null);
 }
 function tick(){S.tasks++;S.st.forEach(v=>{if(v)v.wait--})}
@@ -755,35 +972,59 @@ const pips=(cur,pop)=>{ // one dot per passage: filled once it is done at this c
   const n=S.t.P.length,done=S.t.P.map((_,i)=>!needs(i));
   if(n>24)return `<span class="pips">${done.filter(Boolean).length} of ${n} done</span>`;
   return `<span class="pips" aria-label="${done.filter(Boolean).length} of ${n} passages done here">${done.map((d,i)=>`<i class="pip${d?' on':''}${i===cur?' cur':''}${i===pop?' pop':''}"></i>`).join('')}</span>`};
-function ctxFor(i,upto){const t=S.t,p=t.P[i];upto=upto??p.a;if(!upto)return 'From the beginning';const a=Math.max(0,upto-6);let s='… ';for(let j=a;j<upto;j++)s+=t.toks[j]+(j<upto-1?(t.verse&&t.lineEnd.has(j)?' / ':' '):'');return s}
+function ctxFor(i,upto){const t=S.t,p=t.P[i];upto=upto??p.a;if(!upto)return 'From the beginning';const a=Math.max(0,upto-6);let s=a>0?'… ':'';for(let j=a;j<upto;j++)s+=t.toks[j]+(j<upto-1?(t.verse&&t.lineEnd.has(j)?' / ':' '):'');return s}
 function splitParts(a,b){ // long passages are written in two halves
   if(b-a<=12)return [[a,b]];
   const T=S.t.toks,mid=(a+b)/2;let best=-1;
   for(let j=a+4;j<b-4;j++)if(SOFT.test(T[j])||S.t.lineEnd.has(j))if(best<0||Math.abs(j+1-mid)<Math.abs(best+1-mid))best=j;
   const m=best>=0?best+1:Math.round(mid);return [[a,m],[m,b]];
 }
-const writeBox=(n,ph)=>`<div class="box"><textarea id="rt" spellcheck="false" autocomplete="off" placeholder="${ph}" style="min-height:${n}"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="check">Check</button></div></div>`;
+const wordsIn=(a,b)=>S.t.toks.slice(a,b).filter(w=>norm(w)).length;
+// a fixed passage to type: equal blanks in the trail, and Check waits for the right number of words
+const writeBox=(n,target)=>target?`<div class="box"><textarea id="rt" spellcheck="false" autocomplete="off" autocapitalize="none" placeholder="…" style="min-height:${n}" data-target="${target}"></textarea><div class="row" style="margin-top:10px"><button class="btn short" id="check">Check · 0/${target}</button><button class="stuck" id="stuck">I’m stuck</button></div></div>`
+  :`<div class="box"><textarea id="rt" spellcheck="false" autocomplete="off" autocapitalize="none" placeholder="…" style="min-height:${n}"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="check">Check</button></div></div>`;
+const blanks=n=>'<span class="blanks">'+'<span class="blank"></span>'.repeat(n)+'</span>';
+const typedN=()=>{const rt=$('#rt');return rt?tokenize(rt.value).filter(w=>norm(w)).length:0};
+function countWords(){
+  const rt=$('#rt'),c=$('#check');if(!rt||!rt.dataset.target||!c)return;
+  const need=+rt.dataset.target,n=typedN();
+  c.textContent=`Check · ${n}/${need}`;c.classList.toggle('short',n<need);c.classList.toggle('over',n>need);
+  $$('#trail .blank').forEach((b,i)=>{b.classList.toggle('on',i<n);b.classList.toggle('over',n>need)});
+}
+const ready=()=>{const rt=$('#rt');return !rt||!rt.dataset.target||typedN()>=+rt.dataset.target};
+// words typed past the end are forgiven when they are simply the words that come next
+function trimOverflow(val,a,b){
+  const typed=tokenize(val).filter(w=>norm(w)),need=wordsIn(a,b);if(typed.length<=need)return val;
+  const after=S.t.toks.slice(b).filter(w=>norm(w)),over=typed.slice(need);
+  return over.every((w,i)=>after[i]&&same(norm(after[i]),norm(w),null))?typed.slice(0,need).join(' '):val;
+}
 function render(task){
   S.task=Object.assign(task,{errs:0,t0:Date.now(),guess:0});
   const {t,mem}=S,cue=$('#cue'),ctx=$('#ctx'),tr=$('#trail'),pn=$('#panel');
   hud();tr.classList.remove('glow');
-  const typing=task.type==='whole'||task.type==='fix'||(task.type==='drill'&&mem[task.i].lvl>=2);
+  const typing=task.type==='whole'||(task.type==='fix'&&!task.arch)||(task.type==='drill'&&mem[task.i].lvl>=2);
   $('#play').classList.toggle('typing',typing);$('#play').scrollTop=0;
   if(task.type==='whole'){
-    cue.innerHTML=`<span><b>${task.first?'From memory first':'The whole text'}</b> · no help</span><span>${t.toks.length} words</span>`;
+    cue.innerHTML=`<span><b>${task.first?'From memory first':'The whole text'}</b> · no help</span>`;
     ctx.textContent=task.first?'Write out all you can. Whatever slips becomes today’s drill.':S.site?`To finish ${BY[S.site].name}: ${pct(S.thr)} or better.`:'Write it all out.';tr.innerHTML='';
-    pn.innerHTML=writeBox('30vh','Begin…');setTimeout(()=>$('#rt').focus({preventScroll:true}),50);return;
+    pn.innerHTML=writeBox('30vh',0);setTimeout(()=>$('#rt').focus({preventScroll:true}),50);return;
+  }
+  if(task.type==='fix'&&task.arch){
+    const p=t.P[task.i];task.ta=p.a;task.pos=task.a;
+    cue.innerHTML=`<span><b>Once more, here</b></span>`;
+    ctx.textContent=ctxFor(task.i);renderTrail();renderChoices();return;
   }
   if(task.type==='fix'){
     const p=t.P[task.i];
-    cue.innerHTML=`<span><b>Mend the slip</b> · passage ${task.i+1} of ${t.P.length}</span><span>${task.b-task.a} words</span>`;
+    cue.innerHTML=`<span><b>Mend the slip</b></span>`;
     ctx.textContent=task.a>p.a?'':ctxFor(task.i);
-    tr.innerHTML=task.a>p.a?spanHTML(t,p.a,task.a,()=>'')+' <span class="cursor"></span>':'<span class="cursor"></span>';
-    pn.innerHTML=writeBox('70px',`The next ${task.b-task.a} words…`);setTimeout(()=>$('#rt').focus({preventScroll:true}),50);return;
+    tr.innerHTML=(task.a>p.a?spanHTML(t,p.a,task.a,()=>'')+' ':'')+blanks(wordsIn(task.a,task.b));
+    pn.innerHTML=writeBox('70px',wordsIn(task.a,task.b));setTimeout(()=>$('#rt').focus({preventScroll:true}),50);return;
   }
   const i=task.i,p=t.P[i];task.a=p.a;task.b=p.b;task.pos=p.a;
   const lvl=task.type==='intro'?-1:mem[i].lvl;task.lvl=lvl;
-  cue.innerHTML=`<span><b>${task.type==='intro'?'New passage':MODES[lvl]}</b></span><span>${p.b-p.a} words</span>`;
+  const hint=lvl<=1&&task.type!=='intro'&&!store.get('mm-seen-arch',false)?'Which way continues the text?':'';if(hint)store.set('mm-seen-arch',true);
+  cue.innerHTML=`<span><b>${task.type==='intro'?'New passage':MODES[lvl]||hint}</b></span>`;
   ctx.textContent=ctxFor(i);
   if(task.type==='intro'){
     tr.innerHTML='';
@@ -795,14 +1036,14 @@ function render(task){
 }
 function renderPart(){
   const k=S.task,[a,b]=k.parts[k.part],p=S.t.P[k.i],tr=$('#trail');
-  tr.innerHTML=a>p.a?spanHTML(S.t,p.a,a,()=>'')+' <span class="cursor"></span>':'';
-  $('#panel').innerHTML=writeBox('100px',k.parts.length>1?`Write the ${k.part?'rest':'first'} ${b-a} words…`:`Write passage ${k.i+1}…`);
+  tr.innerHTML=(a>p.a?spanHTML(S.t,p.a,a,()=>'')+' ':'')+blanks(wordsIn(a,b));
+  $('#panel').innerHTML=writeBox('100px',wordsIn(a,b));
   setTimeout(()=>$('#rt').focus({preventScroll:true}),50);
 }
 function renderTrail(){
   const k=S.task,T=S.t.toks,veil=k.lvl===1;
   let h='';
-  for(let j=k.a;j<k.b;j++){
+  for(let j=k.ta??k.a;j<k.b;j++){
     if(j<k.pos)h+=`<span class="${veil&&k.pos-j>3?'veil':(j===k.pos-1?'new':'')}">${esc(T[j])}</span>`+sep(S.t,j);
     else if(k.lvl===2)h+=`<span class="slot${j===k.pos?' cur':''}" style="width:${Math.max(1.2,norm(T[j]).length*.55)}em"></span>`+sep(S.t,j);
   }
@@ -828,8 +1069,8 @@ function makeChoices(){
     let sc=Math.random()*(hard?1.5:10)+lookalike(ti,tj)*(hard?1:.8)+Math.min(3,conf[tj]||0)*6;
     if(hard){
       if(i>0&&j>0&&norm(T[j-1])===norm(T[i-1])){sc+=10;if(i>1&&j>1&&norm(T[j-2])===norm(T[i-2]))sc+=4}
-      if(j===i+1)sc+=7;if(j===i-1)sc+=4;
-      if(tj[0]&&tj[0]===ti[0])sc+=3;if(Math.abs(j-i)<15)sc+=2;
+      if(j===i+1&&Math.random()<.3)sc+=7;if(j===i-1)sc+=4;
+      if(tj[0]&&tj[0]===ti[0])sc+=3;
     }
     c.push([sc,[T[j]]]);
   }
@@ -846,15 +1087,15 @@ function renderChoices(){
   S.task.locked=false;
 }
 function pick(x){
-  const k=S&&S.task;if(!k||k.locked||k.lvl>1||k.type!=='drill')return;
+  const k=S&&S.task;if(!k||k.locked||k.lvl>1||!(k.type==='drill'||(k.type==='fix'&&k.arch)))return;
   const c=k.choices[x],btn=$(`.arch[data-x="${x}"]`);if(!c||!btn||btn.disabled)return;
   if(c.ok){
     k.locked=true;btn.classList.add('through');$$('.arch').forEach(b=>b!==btn&&b.classList.add('fade'));
     k.pos++;while(k.pos<k.b&&!norm(S.t.toks[k.pos]))k.pos++;renderTrail();
-    setTimeout(()=>{k.pos>=k.b?finishDrill():renderChoices()},RM?60:330);
+    setTimeout(()=>{k.pos>=k.b?(k.type==='fix'?finishArchFix():finishDrill()):renderChoices()},RM?60:330);
   }else{
     if(Date.now()-k.shown<450)k.guess++;
-    k.errs++;btn.disabled=true;btn.classList.add('thorn');
+    k.errs++;btn.disabled=true;btn.classList.add('thorn');(k.slips=k.slips||new Set()).add(k.pos);
     const cf=store.get('mm-conf',{}),a=norm(S.t.toks[k.pos]),b=norm(c.seq[0]);(cf[a]=cf[a]||{})[b]=(cf[a][b]||0)+1;store.set('mm-conf',cf); // remembered as a future trap
   }
 }
@@ -868,21 +1109,21 @@ function letter(ch){
 }
 function finishDrill(){const k=S.task;if(k.done)return;k.done=true;showResult(null)}
 function outcome(k){ // 2 clean, 1 pass (step forward), 0 hold, -1 step back
-  const words=k.b-k.a,allow=k.lvl<=1?Math.floor(words/10):k.lvl===2?Math.floor(words/12):0;
-  if(k.errs===0)return 2;if(k.errs<=allow)return 1;if(k.errs<=2*allow+(k.lvl===3?2:1))return 0;return -1;
+  const words=k.b-k.a,allow=k.lvl<=1?Math.floor(words/10):0;
+  if(k.errs===0)return 2;if(k.errs<=allow)return 1;if(k.errs<=allow+Math.max(1,Math.floor(words/8)))return 0;return -1;
 }
-function slipSpans(a,hit){ // short stretches around each missed word, starting a word or two before it
+function slipSpans(a,hit){ // short stretches starting at each missed word, with what came before it shown
   const out=[];let j=0;
   while(j<hit.length){if(hit[j]){j++;continue}
     let e=j;while(e+1<hit.length&&(!hit[e+1]||(e+2<hit.length&&!hit[e+2])))e++;
-    let s=Math.max(0,j-1),f=Math.min(hit.length,e+3);if(f-s<3)f=Math.min(hit.length,s+3);
+    let s=j,f=Math.min(hit.length,e+3);if(f-s<3)f=Math.min(hit.length,s+3);
     out.push({a:a+s,b:a+f});j=f;}
   return out;
 }
 function showResult(g){
   const k=S.task,{t,mem}=S,i=k.i,m=mem[i],v=stv(i),now=Date.now(),o=outcome(k);
   const words=k.b-k.a,base=words/25*[1,1.2,1.5,2.2][k.lvl];
-  let xp=base*[0,.3,.8,1.25][o+1]-k.guess*.5;S.xp+=xp;addXP(xp);
+  let xp=base*[0,.3,.8,1.25][o+1]-k.guess*.5;S.xp+=xp;addXP(xp);S.slips+=k.errs;
   if(v.first&&m.reps)review(m,o===2?(k.lvl>=2?3:2):o===1?2:1,now);
   v.first=false;
   if(o>=1){if(k.lvl===3){v.secured=true;m.lvl=3;if(!m.reps)review(m,v.fails?(v.fails>2?1:2):3,now)}else m.lvl++;v.wait=2+m.lvl}
@@ -891,7 +1132,10 @@ function showResult(g){
   const pn=$('#panel'),tr=$('#trail'),cueB=$('#cue b');
   const before=k.lvl,after=v.secured?4:m.lvl;
   const finished=!needs(i);
-  if(o>=1){
+  if(o===1&&k.lvl<=1&&k.slips&&k.slips.size){
+    S.fixQ=[...k.slips].sort((x,y)=>x-y).map(pos=>({i,a:pos,b:Math.min(k.b,pos+3),arch:true,lvl:k.lvl,tries:0}));
+    pn.innerHTML=`<div class="box"><p class="fb"><span class="bad">${k.errs} slip${k.errs>1?'s':''}</span>, on you go. Just that spot once more first.</p><button class="btn" id="cont">Once more</button></div>`;
+  }else if(o>=1){
     tr.innerHTML=spanHTML(t,k.a,k.b,()=>'');tr.classList.remove('glow');void tr.offsetWidth;tr.classList.add('glow');
     if(cueB)cueB.textContent=v.secured?'Secured':finished?'Done here':o===2?'Clean':'Good enough';
     pn.innerHTML='';S.skip=k;const kk=k;setTimeout(()=>{if(S&&S.task===kk)next()},RM?900:1600);
@@ -904,18 +1148,31 @@ function showResult(g){
   const c=$('#cont');if(c)c.focus();
   hud();
 }
-function checkRecite(){
-  const k=S.task,val=$('#rt').value;if(!val.trim()){toast('Write what you remember first.');return}
+function checkRecite(stuck){
+  const k=S.task,val=$('#rt').value;
+  if(!stuck&&!ready())return;
+  if(!stuck&&!val.trim()){toast('Write what you remember first.');return}
   if(k.type==='whole')return finishWhole(val);
   if(k.type==='fix')return finishFix(val);
-  const [a,b]=k.parts[k.part],g=grade(S.t.toks.slice(a,b),val,S.t.vocab);
+  const [a,b]=k.parts[k.part],g=grade(S.t.toks.slice(a,b),trimOverflow(val,a,b),S.t.vocab);
   k.errs+=g.real-g.got+Math.max(0,g.extra-1);k.hitAll.push(...g.hit);
   if(++k.part<k.parts.length)return renderPart();
   k.done=true;showResult({hit:k.hitAll});
 }
+function finishArchFix(){
+  const k=S.task;if(k.done)return;k.done=true;tick();S.slips+=k.errs;
+  const tr=$('#trail'),pn=$('#panel');
+  if(!k.errs){
+    tr.innerHTML=spanHTML(S.t,S.t.P[k.i].a,k.b,()=>'');tr.classList.add('glow');$('#cue b').textContent='Mended';
+    pn.innerHTML='';S.skip=k;const kk=k;setTimeout(()=>{if(S&&S.task===kk)next()},RM?900:1400);
+  }else{
+    if(k.tries<2)S.fixQ.unshift({i:k.i,a:k.a,b:k.b,arch:true,lvl:k.lvl,tries:k.tries+1});
+    pn.innerHTML=`<div class="box"><p class="fb"><span class="bad">Not quite.</span> ${spanHTML(S.t,k.a,k.b,()=>'')}</p><button class="btn" id="cont">${k.tries<2?'Once more':'Continue'}</button></div>`;$('#cont').focus();
+  }
+}
 function finishFix(val){
-  const k=S.task,g=grade(S.t.toks.slice(k.a,k.b),val,S.t.vocab),ok=g.got===g.real&&g.extra<=1;
-  const xp=(k.b-k.a)/25*(ok?1:0);S.xp+=xp;addXP(xp);tick();
+  const k=S.task,g=grade(S.t.toks.slice(k.a,k.b),trimOverflow(val,k.a,k.b),S.t.vocab),ok=g.got===g.real&&g.extra<=1;
+  const xp=(k.b-k.a)/25*(ok?1:0);S.xp+=xp;addXP(xp);tick();S.slips+=g.real-g.got;
   const tr=$('#trail'),pn=$('#panel');
   if(ok){
     tr.innerHTML=spanHTML(S.t,S.t.P[k.i].a,k.b,()=>'');tr.classList.add('glow');$('#cue b').textContent='Mended';
@@ -953,24 +1210,27 @@ function stats(g){
 function completeSite(g){
   if(S.over)return;S.over=true;
   const {t,mem}=S,now=Date.now(),site=S.site;S.task=null;$('#panel').innerHTML='';
+  record(site,g);$('#onward').hidden=true;$('#toAtlas').className='btn';$('#toAtlas').dataset.site=site;$('#again').hidden=false;
   if(S.replay){scene(1);$('#endTitle').textContent=`${SITE.name}, once more`;$('#endLine').textContent='A replay: your pilgrimage and help levels are unchanged. Your answers still count as reviews, though a review on the same day as the last one adds almost nothing.';
     $('#again').textContent='Replay again';$('#again').dataset.go='replay';$('#again').dataset.site=site;stats(g);const me=S;setTimeout(()=>{if(S===me)screen('end')},RM?0:900);return}
   const p=pilOf(curId);if(!p.done.includes(site))p.done.push(site);
   const col=collection(),seal=!!(g&&g.acc===1&&S.fails===0);col[site]={title:t.title,seal:seal||!!(col[site]&&col[site].seal)};store.set('mm-sites',col);
   if(LEG_ENDS.has(site)){ // the next stage opens when the text first starts to fade, but never later than a cap, so early stages stay brisk
-    const due=mem.filter(m=>m.reps).map(dueAt),cap={msm:1,cologne:5,sagrada:5,stpeter:21}[site]||60;
+    const due=mem.filter(m=>m.reps).map(dueAt),cap=CAPS[site]||60;
     p.openAt=Math.max(now,Math.min(due.length?Math.min(...due):now,now+cap*DAY))}
   savePil(curId,p);
   scene(1);
   const w=where(p),parts=[];
   $('#endTitle').textContent=SITE.ivy?'The abbey is cleared':`${SITE.name} stands`;
-  if(!S.tasks)parts.push('You already knew every passage this well, so the stones went straight up.');
+  if(!S.tasks)parts.push('You already knew it well enough here.');
   if(seal)parts.push('Word-perfect with no slips: gold seal.');
-  if(w.finished)parts.push('This pilgrimage is complete, for now. Constantinople, Qadisha and Jerusalem are still to be mapped.');
-  else if(w.site&&!w.locked){parts.push(`Next: ${BY[w.site].name}. ${doesTxt(w.site)}`)}
-  else parts.push(`The road onward opens ${fmtWhen(w.openAt)}, ${fmtSpan(w.openAt-now)}, when these words first start to fade. Coming back then is what makes them stick. You can practise meanwhile, or start another text.`);
+  if(w.finished)parts.push('Your pilgrimage is complete, for now.');
+  else if(w.site&&!w.locked)parts.push(`Next: ${BY[w.site].name}.`);
+  else parts.push(site==='canterbury'?'Britain is behind you. The crossing lies ahead.':`The road ahead opens ${fmtWhen(w.openAt)}.`);
   $('#endLine').textContent=parts.join(' ');
-  const go=w.site&&!w.locked;$('#again').textContent=go?`Onward to ${BY[w.site].map}`:'Practise';$('#again').dataset.go=go?'site':'practice';
+  const go=w.site&&!w.locked;$('#again').textContent='Practise';$('#again').dataset.go='practice';$('#again').hidden=!!go;
+  if(go){const o=$('#onward');o.hidden=false;o.textContent=`Onward to ${BY[w.site].map}`;o.dataset.site=w.site;o.dataset.from=site;$('#toAtlas').className='btn ghost'}
+  $('#toAtlas').textContent=site==='canterbury'&&!go?'See the road ahead':'The map';
   stats(g);
   const me=S;setTimeout(()=>{if(S===me)screen('end')},RM?0:900);
 }
@@ -979,63 +1239,99 @@ function endSession(g){ // practice
   $('#endTitle').textContent=`${pct(g.acc)} from memory`;
   const due=mem.filter(m=>m.reps).map(dueAt),nx=due.length?Math.min(...due):0;
   $('#endLine').textContent=(nx?`The first passage should start to fade ${fmtSpan(nx-now)}. `:'')+'Practice keeps the text alive; the map only moves on at its stops.';
-  $('#again').textContent='Practise again';$('#again').dataset.go='practice';
+  $('#again').textContent='Practise again';$('#again').dataset.go='practice';$('#again').hidden=false;$('#onward').hidden=true;$('#toAtlas').className='btn';delete $('#toAtlas').dataset.site;
   stats(g);const me=S;setTimeout(()=>{if(S===me)screen('end')},RM?0:600);
 }
-function leave(){if(S&&S.tasks)toast('Progress saved. Rest well.');S=null;toSetup()}
-function toSetup(){screen('setup');renderSetup()}
+
+function leave(){if(S&&S.tasks)toast('Progress saved. Rest well.');S=null;toPil()}
 
 /* ---------- wiring ---------- */
-buildStatic();
-if(curId==='new'||!allTexts().some(t=>t.id===curId))curId='b-confiteor';
-loadSite(siteFor(pilOf(curId)));
-pickText(curId);
-$('#lib').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pickText(b.dataset.id)});
-let inT;$('#txt').addEventListener('input',()=>{clearTimeout(inT);inT=setTimeout(renderSetup,250)});
-$('#title').addEventListener('input',()=>{clearTimeout(inT);inT=setTimeout(renderSetup,250)});
-$('#save').onclick=()=>{if(tokenize($('#txt').value).length<4){toast('Give it at least a few words.');return}ensureSaved();$('#saveNote').textContent='Saved in this browser.';renderLib();renderSetup()};
-$('#del').onclick=()=>{store.set('mm-lib',lib().filter(x=>x.id!==curId));pickText('b-confiteor')};
-$('#go').onclick=()=>{const w=where(pilOf(curId));if(w.choose&&!w.locked){ensureSaved();openAtlas()}else startSession('site')};
+buildStatic();migratePils();
+if(!FEATURES.pickUp){$('#pickup').remove();$('#moreSum').textContent='Start over'}
+if(!allTexts().some(t=>t.id===curId))curId='b-confiteor';
+{const t=allTexts().find(x=>x.id===curId);$('#title').value=t.title;$('#txt').value=t.text}
+loadSite(siteFor(pilOf(curId)));scene(0);
+renderHome();
+$('#home').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openText(b.dataset.open)});
+$('#newGo').onclick=()=>{
+  const title=$('#newTitle').value.trim()||'Untitled',text=$('#newTxt').value.trim();
+  if(tokenize(text).length<4){toast('Give it at least a few words.');return}
+  const L=lib(),id='u-'+Date.now().toString(36);L.push({id,title,text});store.set('mm-lib',L);
+  $('#newTitle').value='';$('#newTxt').value='';openText(id);
+};
+$('#toHome').onclick=()=>{screen('home');renderHome();scene(0)};
+$('#save').onclick=()=>{if(tokenize($('#txt').value).length<4){toast('Give it at least a few words.');return}ensureSaved();$('#saveNote').textContent='Saved.';$('#del').hidden=!lib().some(x=>x.id===curId);renderPil()};
+$('#del').onclick=()=>{store.set('mm-lib',lib().filter(x=>x.id!==curId));const a=pils();delete a[curId];store.set('mm-pil',a);curId='b-confiteor';screen('home');renderHome()};
 $('#test').onclick=()=>startSession('test');
+$('#detail').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='play')startSession('site');
+  else if(a==='replay')startSession('replay',sel);
+  else if(a==='linger')linger(sel);
+  else if(a==='practice')startSession('practice');
+  else if(a==='remind')remind();
+  else if(a==='road'){ensureSaved();const p=pilOf(curId);p.road=sel===FORK.north[0]?'north':'south';savePil(curId,p);renderPil()}});
+$('#mapSvg').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)choose(g.dataset.id)});
+$('#mapSvg').addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(g.dataset.id)}});
+const SKIPS=[['salisbury',null,'Salisbury'],['durham',null,'Durham'],['walsingham',null,'Walsingham'],['canterbury',null,'Canterbury'],['msm',null,'Mont-Saint-Michel'],['fork',null,'The fork in the road'],
+  ['chartres','north','Chartres'],['notre','north','Paris'],['cologne','north','Cologne'],['santiago','south','Santiago'],['sagrada','south','Barcelona'],
+  ['florence','north','Florence, by the northern road'],['florence','south','Florence, by the Camino'],['stpeter','north','Rome, by the northern road'],['stpeter','south','Rome, by the Camino'],
+  ['hagia','north','Istanbul, by the northern road'],['hagia','south','Istanbul, by the Camino'],['end','north','Journey’s end, by the northern road'],['end','south','Journey’s end, by the Camino']];
+// each option is the stop you had reached; every church before it counts as done
+if(FEATURES.pickUp)$('#skipTo').innerHTML=SKIPS.map(([s,r,l],i)=>`<option value="${i}">${l}</option>`).join('');
+let skipArm=0;
+if(FEATURES.pickUp)$('#skipBtn').onclick=e=>{
+  const [next,road]=SKIPS[+$('#skipTo').value],b=e.currentTarget;
+  if(tokenize($('#txt').value).length<4){toast('Add the text first.');return}
+  if(Date.now()-skipArm>4000){skipArm=Date.now();b.textContent='Tap again to confirm';return}
+  skipArm=0;b.textContent='Pick up from here';ensureSaved();
+  const p=pilOf(curId),rd=road||p.road,route=[...BRITAIN,'msm',...(rd?[...FORK[rd],...LEGS[2],...LEGS[3]]:[])];
+  const done=next==='fork'?[...BRITAIN,'msm']:next==='end'?route:route.slice(0,route.indexOf(next));
+  if(p.road&&road&&p.road!==road&&p.done.some(s=>FORK[p.road].includes(s))){toast('This pilgrimage already took the other road.');return}
+  if(done.every(s=>p.done.includes(s))){toast('You are already that far.');return}
+  p.done=route.filter(s=>done.includes(s)||p.done.includes(s));if(road)p.road=road;p.openAt=0;p.revealed=true;p.v=2;savePil(curId,p);
+  const col=collection();p.done.forEach(s=>{if(!col[s])col[s]={title:curText().title,seal:false}});store.set('mm-sites',col);
+  const t=curText(),mem=loadMem(t),now=Date.now(),n=p.done.filter(s=>BRITAIN.includes(s)).length;
+  mem.forEach(m=>{if(n>=1){m.intro=true;m.lvl=Math.max(m.lvl,1)}if(n>=2)m.lvl=Math.max(m.lvl,2);if(n>=3)m.lvl=Math.max(m.lvl,3);if(n>=4&&!m.reps){review(m,3,now);m.lvl=3}});
+  saveMem(t,mem);toast('Picked up where you left off.');renderPil();
+};
 let resetArm=0;
-$('#status').addEventListener('click',e=>{const rp=e.target.closest('[data-replay]');if(rp)return startSession('replay',rp.dataset.replay);if(e.target.id!=='reset')return;const b=e.target;
+$('#reset').onclick=e=>{const b=e.currentTarget;
   if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='Tap again to erase';return}
   const t=curText(),a=pils();delete a[curId];store.set('mm-pil',a);
   const pm=store.get('mm-pm',{});t.pk.forEach(k=>delete pm[k]);store.set('mm-pm',pm);
   try{localStorage.removeItem(memKey(t.key))}catch(err){}
-  resetArm=0;toast('This pilgrimage starts afresh. Churches it raised stay in your collection.');renderSetup()});
-$('#openMap').onclick=openAtlas;$('#toAtlas').onclick=openAtlas;
-$('#atlasBack').onclick=toSetup;
-$('#mapSvg').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)choose(g.dataset.id)});
-$('#mapSvg').addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(g.dataset.id)}});
-$('#sites').addEventListener('click',e=>{const b=e.target.closest('.site');if(b)choose(b.dataset.id)});
-$('#detail').addEventListener('click',e=>{if(e.target.id==='replay')return startSession('replay',sel);if(e.target.id==='takeRoad'){const p=pilOf(curId);p.road=sel===FORK.north[0]?'north':'south';savePil(curId,p);toSetup()}});
+  resetArm=0;b.textContent='Start this pilgrimage over';toast('This pilgrimage starts afresh.');renderPil()};
 $('#panel').addEventListener('click',e=>{
   const a=e.target.closest('.arch');if(a)return pick(+a.dataset.x);
   const id=e.target.id;
   if(id==='introGo'){const i=S.task.i;S.mem[i].intro=true;S.mem[i].lvl=0;stv(i).first=false;saveS();next()}
   else if(id==='check')checkRecite();
+  else if(id==='stuck')checkRecite(true);
   else if(id==='cont')next();
 });
-$('#panel').addEventListener('input',e=>{if(e.target.id==='li'){const v=e.target.value;e.target.value='';for(const ch of v)letter(ch)}});
+$('#panel').addEventListener('input',e=>{if(e.target.id==='rt')return countWords();if(e.target.id==='li'){const v=e.target.value;e.target.value='';for(const ch of v)letter(ch)}});
 $('#trail').addEventListener('click',()=>{const li=$('#li');if(li)li.focus({preventScroll:true})});
 $('.lectern').addEventListener('click',()=>{if(S&&S.task&&S.skip===S.task)next()});
 $('#panel').addEventListener('focusin',()=>{setTimeout(()=>{$('#play').scrollTop=0;window.scrollTo(0,0)},250)});
 document.addEventListener('keydown',e=>{
   if(!$('#play').classList.contains('on')||!S||!S.task)return;
-  if(e.target.tagName==='TEXTAREA'){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();checkRecite()}return}
+  if(e.target.tagName==='TEXTAREA'){ // a passage box has no use for new lines, so Enter means Check (once enough words are in)
+    if(e.key==='Enter'&&(e.metaKey||e.ctrlKey||e.target.dataset.target)){e.preventDefault();checkRecite()}return}
   if(e.target.id==='li')return;
   const n=+e.key;if(n>=1&&n<=4)pick(n-1);
   if(e.key==='Enter'){const c=$('#cont')||$('#introGo');if(c){e.preventDefault();c.click()}else if(S.skip===S.task){e.preventDefault();next()}}
 });
 $('#leave').onclick=leave;
 $('#again').onclick=e=>{const d=e.currentTarget.dataset;d.go==='replay'?startSession('replay',d.site):startSession(d.go==='site'?'site':'practice')};
-$('#menu').onclick=toSetup;
+$('#menu').onclick=()=>{screen('home');renderHome();scene(0)};
+$('#toAtlas').onclick=e=>toPil(e.currentTarget.dataset.site);
+$('#onward').onclick=e=>toPil(e.currentTarget.dataset.site,e.currentTarget.dataset.from);
+$('#pilBack').onclick=unlinger;
 $('#linger').onclick=()=>$('#end').classList.add('linger');
 $('#lingerBack').onclick=()=>$('#end').classList.remove('linger');
 $('#backup').onclick=async()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('mm-'))o[k]=localStorage.getItem(k)}}catch(e){}
   const s=JSON.stringify(o);try{await navigator.clipboard.writeText(s);toast('Backup copied. Paste it somewhere safe.')}catch(e){$('#restoreTxt').value=s;toast('Copy the backup from the box below.')}};
-$('#restoreBtn').onclick=()=>{try{const o=JSON.parse($('#restoreTxt').value);Object.entries(o).forEach(([k,v])=>{if(k.startsWith('mm-'))localStorage.setItem(k,v)});toast('Restored.');pickText(store.get('mm-cur','b-confiteor'))}catch(e){toast('That backup could not be read.')}};
+$('#restoreBtn').onclick=()=>{try{const o=JSON.parse($('#restoreTxt').value);Object.entries(o).forEach(([k,v])=>{if(k.startsWith('mm-'))localStorage.setItem(k,v)});migratePils();toast('Restored.');renderHome()}catch(e){toast('That backup could not be read.')}};
 }
 </script>
 </body>
