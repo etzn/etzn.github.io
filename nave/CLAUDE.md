@@ -52,3 +52,6 @@ Different rules for the two roads (precision vs stamina); later stages testing o
 
 ## End screen and map
 When the next church is open, the end screen leads with "Onward to X": it opens the map with X selected and the new road drawn gold (`toPil(focus, from)`), and the player starts from there. "The map" opens the map on the church just finished. On the map, a finished church shows its record and offers "Return to X" (replay) and "Linger at X" (hides the page to show the restored building; `linger()` / `unlinger()`).
+
+## Home cards
+Each pilgrimage under way is a full-width card with a small blueprint-style line drawing on its right (`tileArt`) of the church it is at, or ended at: outlines only, never filled or showing progress, cropped square to the building via `getBBox`. To its left are the title and one status line: the church's name, a live countdown while the road is closed, "A fork in the road", or "Journey's end". The status line never names the fading mechanic.

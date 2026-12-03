@@ -122,9 +122,12 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* home and pilgrimage pages */
 .card.wide{max-width:980px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.pcard{text-align:left;border-radius:12px;border:1px solid rgba(231,178,76,.4);background:rgba(0,0,0,.3);color:var(--ink);padding:12px 14px;cursor:pointer;font:16px/1.3 'Cormorant Garamond',serif;display:grid;gap:2px;min-height:44px}
-.pcard b{font-size:21px}.pcard span{color:var(--gold)}.pcard small{color:var(--dim);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.pcard{text-align:left;border-radius:12px;border:1px solid rgba(231,178,76,.4);background:rgba(0,0,0,.3);color:var(--ink);padding:10px 14px;cursor:pointer;font:16px/1.3 'Cormorant Garamond',serif;display:flex;align-items:center;gap:14px;min-height:44px}
+.pcard svg{flex:none;width:52px;height:52px;overflow:visible;order:2;margin-left:auto}
+.pcard .tx{display:grid;gap:2px;min-width:0}
+.pcard b{font-size:21px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcard .tx>span{color:var(--gold);font-variant-numeric:tabular-nums}
+.pcard .ln{fill:none;stroke:rgba(216,208,189,.6);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}.pcard .ln.f{stroke:rgba(216,208,189,.28)}
 @media(hover:hover){.pcard:hover{border-color:var(--gold)}}
 .cd{text-align:center;background:rgba(8,13,11,.6);border:1px solid rgba(231,178,76,.5);border-radius:12px;padding:10px 14px;margin:0 0 12px}
 .cd span{display:block;color:var(--dim);font-size:16px}.cd b{display:block;font:600 clamp(34px,7vw,52px)/1.1 'Cormorant Garamond',serif;color:var(--gold);font-variant-numeric:tabular-nums}.cd small{color:var(--dim);font-size:15px}
@@ -751,10 +754,34 @@ function statusLine(id){
   if(w.locked)return `${BY[w.site].name} opens in ${fmtClock(w.openAt-now)}`;
   return `Next: ${BY[w.site].name}`;
 }
+// a small line drawing, blueprint-style, of the church a pilgrimage is at (or ended at)
+function tileArt(t){
+  const p=pilOf(t.id),w=where(p),id=w.site||p.done[p.done.length-1]||'tintern',o=BY[id].draw();
+  const line=(d,c)=>`<path class="ln${c?' f':''}" d="${d}"/>`;
+  return {locked:!!w.locked,html:`<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g class="art">${o.s.map(x=>line(Array.isArray(x)?x[0]:x)).join('')}${[...(o.w||[]),...(o.k||[])].map(d=>line(d,1)).join('')}</g></svg>`};
+}
+tileArt.n=0;
+function tileStatus(id){
+  const p=pilOf(id),w=where(p),now=Date.now();
+  if(w.finished)return 'Journey’s end';
+  if(w.locked)return fmtClock(w.openAt-now);
+  if(w.choose)return 'A fork in the road';
+  return BY[w.site].name;
+}
+let homeTimer=0;
 function renderHome(){
   const T=allTexts(),go=T.filter(t=>started(t.id)),rest=T.filter(t=>!started(t.id));
-  $('#inprog').innerHTML=go.length?`<span class="lab">Under way</span><div class="cards">${go.map(t=>{const p=pilOf(t.id),n=p.done.filter(s=>BRITAIN.includes(s)).length;
-    return `<button class="pcard" data-open="${esc(t.id)}"><b>${esc(t.title)}</b><span>${esc(statusLine(t.id))}</span><small>${n<5?`${n} of 5 in Britain`:`${p.done.length} churches`}</small></button>`}).join('')}</div>`:'';
+  $('#inprog').innerHTML=go.length?`<span class="lab">Under way</span><div class="cards">${go.map(t=>{const a=tileArt(t);
+    return `<button class="pcard" data-open="${esc(t.id)}">${a.html}<span class="tx"><b>${esc(t.title)}</b><span data-clock="${a.locked?esc(t.id):''}">${esc(tileStatus(t.id))}</span></span></button>`}).join('')}</div>`:'';
+  // crop each drawing square around its building
+  $$('#inprog .pcard svg').forEach(sv=>{try{const b=sv.querySelector('.art').getBBox();if(!b.height)return;const m=Math.max(b.width,b.height);
+    sv.setAttribute('viewBox',`${(b.x+b.width/2-m/2).toFixed(0)} ${(b.y+b.height-m).toFixed(0)} ${m.toFixed(0)} ${m.toFixed(0)}`)}catch(e){}});
+  clearInterval(homeTimer);
+  if($$('#inprog [data-clock]').some(e=>e.dataset.clock))homeTimer=setInterval(()=>{
+    if(!$('#home').classList.contains('on'))return clearInterval(homeTimer);
+    let reopen=false;$$('#inprog [data-clock]').forEach(e=>{if(!e.dataset.clock)return;const w=where(pilOf(e.dataset.clock));if(!w.locked)reopen=true;else e.textContent=fmtClock(w.openAt-Date.now())});
+    if(reopen)renderHome();
+  },1000);
   $('#presets').innerHTML=rest.map(t=>`<button class="chip" data-open="${esc(t.id)}">${esc(t.title)}</button>`).join('');
   $('#presetLab').hidden=!rest.length;
 }
