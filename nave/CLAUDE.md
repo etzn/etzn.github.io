@@ -55,3 +55,17 @@ When the next church is open, the end screen leads with "Onward to X": it opens 
 
 ## Home cards
 Each pilgrimage under way is a full-width card with a small blueprint-style line drawing on its right (`tileArt`) of the church it is at, or ended at: outlines only, never filled or showing progress, cropped square to the building via `getBBox`. To its left are the title and one status line: the church's name, a live countdown while the road is closed, "A fork in the road", or "Journey's end". The status line never names the fading mechanic.
+
+## Come back later, and hot spots
+After a slip in a step-by-step passage (arches or first letters, levels 0–2), a small "Come back later" link appears if at least a third of the passage, and at least 3 words, are still to go, and some other passage still needs work (`laterOK`). It stays until the passage ends. Taking it counts as a miss for FSRS (first attempt of the session) without stepping the help level down, and sets the passage aside for at least two other tasks (`v.hold`; `next()` skips held passages while anything else is available). Once per passage per session (`S.held`).
+
+Every missed word is recorded in `mm-hot`: `{passageKey: {offsetInPassage: count}}`, from arch slips, first-letter misses, and missed words in typed passages and mends. Keyed by passage so edits elsewhere don't scramble it. `makeChoices` gives a hot word an extra, closer trap (four arches even at Tintern). Shown as the weak-spot heat map (below).
+
+## Sharing a text
+"Share this text" (top right of the pilgrimage screen) makes a link `…/nave/#share=<base64url of {"t":title,"x":text}>`, via the system share sheet where there is one, otherwise the clipboard, otherwise a selectable box in the text panel. Opening such a link (`takeShare`, also on `hashchange`) clears the hash, adds the text to `mm-lib` (or opens your copy if a text with the same hash exists) and goes to its map. No server; long texts make long links. Links only work from the GitHub Pages copy, not from the artifact preview.
+
+## Sound
+All synthesised with Web Audio, nothing downloaded (`SND`, `tone`, `sfx`): a soft pentatonic note per correct word climbing through the passage, a low thud on a slip, a two-note chime when a passage or mend comes out clean, a three-stroke bell (bell partial ratios) when a church is raised, and a quiet low drone (detuned organ fifth through a slowly swept low-pass) while on the play screen. The bell icon in the play HUD toggles it; the choice is kept in `mm-sound` (default on). The AudioContext is created on first use, which is always after a tap.
+
+## Weak spots
+A "Weak spots" panel on the pilgrimage screen (hidden until there is data) shows the text with each word shaded red by its `mm-hot` count relative to the worst word (`renderHeat`, run on every `toPil`).

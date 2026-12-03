@@ -114,6 +114,11 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;
 .read{font-size:clamp(21px,2.6vw,26px);line-height:1.5;margin:0 0 12px}
 .fb{font-size:19px;line-height:1.6;margin:0 0 12px}
 .ok{color:var(--green);font-weight:600}
+.snd{min-width:44px;min-height:44px;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.snd svg{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.snd .x{display:none}.snd[aria-pressed="false"] .x{display:inline}
+.heat{line-height:1.7;font-size:18px;margin:8px 0 0}.heat span{border-radius:3px;padding:0 1px}
+.sharebox{width:100%;font-size:14px;min-height:70px;margin-top:6px}
+.laterRow{text-align:center;margin-top:6px}.laterRow .stuck{margin:0;color:var(--ink);text-shadow:0 0 6px #000,0 0 12px #000}
 .stuck{margin-left:auto;background:none;border:0;color:var(--dim);font:16px 'Cormorant Garamond',serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 4px}
 #check{font-variant-numeric:tabular-nums}#check.short{background:transparent;color:var(--ink);border-color:rgba(216,208,189,.45);cursor:default}#check.over{background:var(--ruby);border-color:var(--ruby);color:#fff}
 #trail .blank{display:inline-block;width:2.4em;height:1.05em;border-bottom:2px solid rgba(216,208,189,.3);vertical-align:-3px;margin-right:.35em;transition:border-color .15s}
@@ -247,7 +252,7 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;
 
 <section class="screen" id="pil">
   <div class="card wide">
-    <div class="row"><button class="leave" id="toHome">‹ All texts</button></div>
+    <div class="row"><button class="leave" id="toHome">‹ All texts</button><button class="leave" id="share" style="margin-left:auto">Share this text</button></div>
     <h2 id="pilTitle"></h2>
     <div class="fig"><svg id="mapSvg" viewBox="0 0 1000 805" role="img" aria-label="Pilgrimage map"></svg></div>
     <div class="cd" id="countdown" hidden></div>
@@ -258,6 +263,9 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;
       <input type="text" id="title" placeholder="Title" aria-label="Title" style="margin-bottom:8px">
       <textarea id="txt" spellcheck="false" aria-label="Text to memorize"></textarea>
       <div class="row" style="margin-top:8px"><button class="chip" id="save">Save changes</button><button class="chip" id="del" hidden>Delete this text</button><span class="small" id="saveNote"></span></div>
+    </details>
+    <details id="weak" hidden><summary>Weak spots</summary>
+      <p class="heat" id="heat"></p>
     </details>
     <details><summary id="moreSum">Start over, or pick up from elsewhere</summary>
       <div class="row" style="margin-top:6px"><button class="chip" id="reset">Start this pilgrimage over</button></div>
@@ -276,6 +284,7 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--dim);min-height:44px;
     <span class="stat">Passages done <b id="sec">0</b></span>
     <div class="bar"><i id="prog"></i></div>
     <span class="stat" id="hudSite"></span>
+    <button class="snd" id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-3 0-5 2.4-5 5.6v4.2L5 16.5h14l-2-3.2V9.1c0-3.2-2-5.6-5-5.6zM10 18.5a2 2 0 0 0 4 0"/><path class="x" d="M4 4l16 16"/></svg></button>
     <button class="leave" id="leave">Rest</button>
   </div>
   <div class="lectern"><div class="cue" id="cue"></div><div class="ctx" id="ctx"></div><div id="trail" aria-live="polite"></div></div>
@@ -741,7 +750,7 @@ function preview(){
 }
 
 /* ---------- screens ---------- */
-function screen(id){$$('.screen').forEach(s=>{s.classList.toggle('on',s.id===id);s.scrollTop=0});$('#end').classList.remove('linger');$('#pil').classList.remove('linger');if(id!=='pil')clearInterval(cdTimer)}
+function screen(id){if(id!=='play'&&typeof droneOff==='function')droneOff();$$('.screen').forEach(s=>{s.classList.toggle('on',s.id===id);s.scrollTop=0});$('#end').classList.remove('linger');$('#pil').classList.remove('linger');if(id!=='pil')clearInterval(cdTimer)}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),5000)}
 
 let curId=store.get('mm-cur','b-confiteor'),sel=null,cdTimer=0;
@@ -785,12 +794,23 @@ function renderHome(){
   $('#presets').innerHTML=rest.map(t=>`<button class="chip" data-open="${esc(t.id)}">${esc(t.title)}</button>`).join('');
   $('#presetLab').hidden=!rest.length;
 }
+// weak spots: the text with each word shaded by how often it has slipped (only when there is something to show)
+function renderHeat(){
+  const t=allTexts().find(x=>x.id===curId),box=$('#weak');if(!t||!t.text){box.hidden=true;return}
+  const T=Object.assign(parseText(t.text),{text:t.text});T.P=splitPassages(T);T.pk=passKeys(T.toks,T.P);
+  const H=store.get('mm-hot',{}),n=new Array(T.toks.length).fill(0);
+  T.P.forEach((p,i)=>{const r=H[T.pk[i]];if(r)for(const o in r)if(p.a+ +o<p.b)n[p.a+ +o]+=r[o]});
+  const max=Math.max(0,...n);box.hidden=!max;if(!max)return;
+  const L=[];for(let j=0;j<T.toks.length;j++){const a=n[j]?(.18+.62*n[j]/max).toFixed(2):0;
+    L.push((a?`<span style="background:rgba(180,52,52,${a})" title="${n[j]} slip${n[j]>1?'s':''}">${esc(T.toks[j])}</span>`:esc(T.toks[j]))+sep(T,j))}
+  $('#heat').innerHTML=L.join('');
+}
 function openText(id){
   const t=allTexts().find(x=>x.id===id);if(!t)return;
   curId=id;store.set('mm-cur',id);$('#title').value=t.title;$('#txt').value=t.text;
   $('#txt').placeholder=t.paste?'Paste the text here. It will be kept in this browser.':'';
   $('#editor').open=!t.text;$('#saveNote').textContent='';$('#del').hidden=!lib().some(x=>x.id===id);
-  toPil();
+  $('#weak').open=false;toPil();
 }
 function ensureSaved(){ // a pilgrimage needs a stable text to belong to
   const title=$('#title').value.trim()||'Untitled',text=$('#txt').value.trim();
@@ -798,7 +818,7 @@ function ensureSaved(){ // a pilgrimage needs a stable text to belong to
   if(own&&(own.text!==text||own.title!==title)){const L=lib();const o=L.find(x=>x.id===curId);o.text=text;o.title=title;store.set('mm-lib',L)}
   else if(!own&&!(bi&&bi.text===text)){const L=lib();curId='u-'+Date.now().toString(36);L.push({id:curId,title,text});store.set('mm-lib',L);store.set('mm-cur',curId)}
 }
-function toPil(focus,from){screen('pil');renderPil(focus,from)}
+function toPil(focus,from){screen('pil');renderPil(focus,from);renderHeat()}
 function renderPil(focus,from){
   const t=curText(),now=Date.now(),p=pilOf(curId),w=where(p);
   $('#pilTitle').textContent=t.title;
@@ -941,6 +961,37 @@ const marked=(t,a,b,hit)=>spanHTML(t,a,b,j=>hit[j-a]?'':'miss');
 
 
 
+/* ---------- sound: everything synthesised, nothing to download ---------- */
+const SND={on:store.get('mm-sound',true),ac:null,out:null,drone:null};
+function audio(){
+  if(!SND.on)return null;
+  try{if(!SND.ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ac=new C();SND.out=SND.ac.createGain();SND.out.gain.value=.8;SND.out.connect(SND.ac.destination)}
+    if(SND.ac.state==='suspended')SND.ac.resume();return SND.ac}catch(e){return null}
+}
+function tone(f,{type='sine',g=.05,at=0,att=.005,dec=.6}={}){
+  const a=audio();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),v=a.createGain();
+  o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+att);v.gain.exponentialRampToValueAtTime(.0001,t+att+dec);
+  o.connect(v);v.connect(SND.out);o.start(t);o.stop(t+att+dec+.05);
+}
+const PENTA=[0,2,4,7,9,12,14,16,19,21,24];
+const sfx={
+  step(n){tone(392*2**(PENTA[Math.max(0,n)%PENTA.length]/12),{g:.035,dec:.45})}, // a soft note per word, climbing through the passage
+  slip(){tone(98,{type:'triangle',g:.07,dec:.25});tone(73,{g:.05,dec:.35})},
+  clean(){tone(523.25,{g:.04,dec:.9});tone(783.99,{g:.035,at:.12,dec:1.1})},
+  bell(){const f=196,strike=(at,s)=>[[.5,.05,6],[1,.06,5],[1.2,.04,3.5],[1.5,.03,3],[2,.05,3.5],[2.5,.02,2],[3,.02,1.6],[4,.012,1.2]].forEach(([r,g,d])=>tone(f*r,{g:g*s,dec:d,at,att:.004}));
+    strike(0,1);strike(1.7,.7);strike(3.4,.5)}, // a church bell: hum, prime, minor-third tierce, quint, nominal
+};
+function droneOn(){ // a low, slowly breathing organ fifth while you play
+  const a=audio();if(!a||SND.drone)return;const t=a.currentTime;
+  const v=a.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.018,t+4);
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;lp.Q.value=.7;
+  const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=.07;lg.gain.value=180;lfo.connect(lg);lg.connect(lp.frequency);
+  const os=[[110,'triangle'],[110.4,'sine'],[164.8,'triangle'],[220.3,'sine']].map(([f,ty])=>{const o=a.createOscillator();o.type=ty;o.frequency.value=f;o.connect(lp);o.start(t);return o});
+  lp.connect(v);v.connect(SND.out);lfo.start(t);SND.drone={v,os:[...os,lfo]};
+}
+function droneOff(){const d=SND.drone;if(!d||!SND.ac)return;SND.drone=null;const t=SND.ac.currentTime;d.v.gain.cancelScheduledValues(t);d.v.gain.setValueAtTime(d.v.gain.value,t);d.v.gain.linearRampToValueAtTime(0,t+1.2);d.os.forEach(o=>o.stop(t+1.3))}
+function setSound(on){SND.on=on;store.set('mm-sound',on);$('#snd').setAttribute('aria-pressed',String(on));if(on){if($('#play').classList.contains('on'))droneOn()}else droneOff()}
+
 /* ---------- session ---------- */
 const MODES=['','','First letter only','What comes next?'];
 let S=null;
@@ -952,7 +1003,7 @@ function startSession(mode,replaySite){
   if(mode==='site'&&(w.locked||w.choose||w.finished))mode='practice';
   if(replaySite)mode='replay';
   const site=mode==='site'?w.site:mode==='replay'?replaySite:null;
-  S={replay:mode==='replay',t,mem,st:t.P.map(()=>null),tasks:0,xp:0,t0:now,finalOK:false,fails:0,task:null,mode,site,kind:site?CH[site].kind:'practice',thr:site?CH[site].thr||0:0,fixQ:[],slips:0,order:t.P.map(()=>Math.random())};
+  S={replay:mode==='replay',t,mem,st:t.P.map(()=>null),tasks:0,xp:0,t0:now,finalOK:false,fails:0,task:null,mode,site,kind:site?CH[site].kind:'practice',thr:site?CH[site].thr||0:0,fixQ:[],slips:0,held:new Set(),order:t.P.map(()=>Math.random())};
   if(site)loadSite(site);
   if(S.replay){const lv={tap:0,fade:1,letters:2,write:3,random:3,recall:3}[S.kind];S.orig=mem.map(m=>({lvl:m.lvl,intro:m.intro}));S.mem=mem.map(m=>Object.assign({},m,{lvl:lv,intro:S.kind!=='tap'}))}
   if(S.kind==='recall'||mode==='test')S.queueCheck=true;
@@ -961,7 +1012,7 @@ function startSession(mode,replaySite){
     if(mem.every(m=>m.reps&&m.lvl===3)&&due.length>=Math.max(2,t.P.length/2))S.queueCheck=true;
     due.forEach(i=>stv(i));
   }
-  screen('play');$('#hudSite').textContent=site?BY[site].name+(S.replay?' · replay':''):'Practice';
+  screen('play');droneOn();$('#hudSite').textContent=site?BY[site].name+(S.replay?' · replay':''):'Practice';
   next();
 }
 function needs(i){
@@ -980,7 +1031,8 @@ function next(){
   const {t,mem}=S;S.task=null;
   if(S.fixQ.length)return render(Object.assign({type:'fix'},S.fixQ.shift()));
   if(S.queueCheck){S.queueCheck=false;return render({type:'whole',first:true})}
-  const need=t.P.map((_,i)=>i).filter(needs);
+  let need=t.P.map((_,i)=>i).filter(needs);
+  const free=need.filter(i=>!(S.st[i]&&S.st[i].hold>S.tasks));if(free.length)need=free;
   const fresh=need.filter(i=>!mem[i].intro),act=need.filter(i=>mem[i].intro),ready=act.filter(i=>stv(i).wait<=0);
   if(fresh.length&&(act.length===0||(!ready.length&&act.length<3)))return render({type:'intro',i:fresh[0]});
   if(ready.length){ready.sort(S.kind==='random'?(x,y)=>S.order[x]-S.order[y]:(x,y)=>mem[x].lvl-mem[y].lvl||x-y);return render({type:'drill',i:ready[0]})}
@@ -1086,14 +1138,14 @@ function lookalike(a,b){ // how easily two words are confused by their spelling
   return 0;
 }
 function makeChoices(){
-  const T=S.t.toks,i=S.task.pos,hard=S.task.lvl===1,n=hard?4:3,corr=[T[i]],ti=norm(T[i]);
+  const T=S.t.toks,i=S.task.pos,hot=hotAt(i)>0,hard=S.task.lvl===1,n=hard||hot?4:3,corr=[T[i]],ti=norm(T[i]); // a word you have missed before gets an extra, closer trap
   const conf=(store.get('mm-conf',{})[ti])||{};
   const out=[{seq:corr,ok:true}],seen=new Set([keyOf(corr)]);
   const add=seq=>{const k=keyOf(seq);if(k&&!seen.has(k)){seen.add(k);out.push({seq,ok:false})}};
   const c=[];
   for(let j=0;j<T.length;j++){
     if(j===i)continue;const tj=norm(T[j]);
-    let sc=Math.random()*(hard?1.5:10)+lookalike(ti,tj)*(hard?1:.8)+Math.min(3,conf[tj]||0)*6;
+    let sc=Math.random()*(hard?1.5:hot?5:10)+lookalike(ti,tj)*(hard||hot?1:.8)+Math.min(3,conf[tj]||0)*6;
     if(hard){
       if(i>0&&j>0&&norm(T[j-1])===norm(T[i-1])){sc+=10;if(i>1&&j>1&&norm(T[j-2])===norm(T[i-2]))sc+=4}
       if(j===i+1&&Math.random()<.3)sc+=7;if(j===i-1)sc+=4;
@@ -1111,18 +1163,18 @@ function renderChoices(){
   const ch=S.task.choices;
   $('#panel').innerHTML=`<div class="arches" data-n="${ch.length}" style="--n:${ch.length}">${ch.map((c,x)=>`<button class="arch" data-x="${x}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 100V50Q3 14 50 2Q97 14 97 50V100Z"/><path d="M12 100V54Q12 24 50 13Q88 24 88 54V100"/></svg><span class="w"></span><kbd>${x+1}</kbd></button>`).join('')}</div>`;
   $$('#panel .w').forEach((el,x)=>el.textContent=plain(ch[x].seq[0]));
-  S.task.locked=false;
+  S.task.locked=false;addLater();
 }
 function pick(x){
   const k=S&&S.task;if(!k||k.locked||k.lvl>1||!(k.type==='drill'||(k.type==='fix'&&k.arch)))return;
   const c=k.choices[x],btn=$(`.arch[data-x="${x}"]`);if(!c||!btn||btn.disabled)return;
   if(c.ok){
-    k.locked=true;btn.classList.add('through');$$('.arch').forEach(b=>b!==btn&&b.classList.add('fade'));
+    k.locked=true;btn.classList.add('through');sfx.step(k.pos-(k.ta??k.a));$$('.arch').forEach(b=>b!==btn&&b.classList.add('fade'));
     k.pos++;while(k.pos<k.b&&!norm(S.t.toks[k.pos]))k.pos++;renderTrail();
     setTimeout(()=>{k.pos>=k.b?(k.type==='fix'?finishArchFix():finishDrill()):renderChoices()},RM?60:330);
   }else{
     if(Date.now()-k.shown<450)k.guess++;
-    k.errs++;btn.disabled=true;btn.classList.add('thorn');(k.slips=k.slips||new Set()).add(k.pos);
+    k.errs++;sfx.slip();btn.disabled=true;btn.classList.add('thorn');(k.slips=k.slips||new Set()).add(k.pos);markHot(k.pos);offerLater();
     const cf=store.get('mm-conf',{}),a=norm(S.t.toks[k.pos]),b=norm(c.seq[0]);(cf[a]=cf[a]||{})[b]=(cf[a][b]||0)+1;store.set('mm-conf',cf); // remembered as a future trap
   }
 }
@@ -1130,9 +1182,29 @@ function skipBlank(){const k=S.task;while(k.pos<k.b&&!norm(S.t.toks[k.pos]))k.po
 function letter(ch){
   const k=S.task;if(!k||k.lvl!==2||k.type!=='drill'||k.pos>=k.b||k.done)return;
   const w=norm(S.t.toks[k.pos]),c=norm(ch);if(!c)return;
-  if(c===w[0]){k.miss=0;k.pos++;skipBlank()}
-  else{k.errs++;k.miss=(k.miss||0)+1;const cur=$('#trail .cur');if(cur){cur.classList.remove('shake');void cur.offsetWidth;cur.classList.add('shake')}
+  if(c===w[0]){sfx.step(k.pos-k.a);k.miss=0;k.pos++;skipBlank()}
+  else{k.errs++;sfx.slip();if(!k.miss)markHot(k.pos);offerLater();k.miss=(k.miss||0)+1;const cur=$('#trail .cur');if(cur){cur.classList.remove('shake');void cur.offsetWidth;cur.classList.add('shake')}
     if(k.miss>=2){k.miss=0;k.pos++;skipBlank()}}
+}
+// hot spots: misses per word, kept by passage so they survive edits elsewhere in the text (for traps and a future heat map)
+function markHot(pos){
+  const t=S.t,i=t.P.findIndex(p=>pos>=p.a&&pos<p.b);if(i<0)return;
+  const h=store.get('mm-hot',{}),r=h[t.pk[i]]||(h[t.pk[i]]={}),o=pos-t.P[i].a;r[o]=(r[o]||0)+1;store.set('mm-hot',h);
+}
+// "Come back later": after an early slip in a step-by-step passage, set this attempt aside
+function laterOK(k){
+  if(!k||k.type!=='drill'||k.lvl>2||k.done||S.held.has(k.i))return false;
+  const left=wordsIn(k.pos,k.b),all=wordsIn(k.a,k.b);
+  return left>=3&&left*3>=all&&S.t.P.some((_,j)=>j!==k.i&&needs(j));
+}
+function offerLater(){const k=S.task;if(!k.later&&laterOK(k)){k.later=true;addLater()}}
+function addLater(){const k=S.task;if(!k||!k.later||$('#later'))return;$('#panel').insertAdjacentHTML('beforeend','<div class="laterRow"><button class="stuck" id="later">Come back later</button></div>')}
+function comeBackLater(){
+  const k=S.task;if(!k||!k.later||k.done)return;k.done=true;
+  const {mem}=S,i=k.i,m=mem[i],v=stv(i);
+  if(v.first&&m.reps)review(m,1,Date.now()); // an honest miss for the schedule, but no step back in help
+  v.first=false;v.fails++;S.fails++;S.slips+=k.errs;S.held.add(i);
+  tick();v.hold=S.tasks+2;v.wait=Math.max(v.wait,2);saveS();next();
 }
 function finishDrill(){const k=S.task;if(k.done)return;k.done=true;showResult(null)}
 function outcome(k){ // 2 clean, 1 pass (step forward), 0 hold, -1 step back
@@ -1164,7 +1236,7 @@ function showResult(g){
     pn.innerHTML=`<div class="box"><p class="fb"><span class="bad">${k.errs} slip${k.errs>1?'s':''}</span>, on you go. Just that spot once more first.</p><button class="btn" id="cont">Once more</button></div>`;
   }else if(o>=1){
     tr.innerHTML=spanHTML(t,k.a,k.b,()=>'');tr.classList.remove('glow');void tr.offsetWidth;tr.classList.add('glow');
-    if(cueB)cueB.textContent=v.secured?'Secured':finished?'Done here':o===2?'Clean':'Good enough';
+    sfx.clean();if(cueB)cueB.textContent=v.secured?'Secured':finished?'Done here':o===2?'Clean':'Good enough';
     pn.innerHTML='';S.skip=k;const kk=k;setTimeout(()=>{if(S&&S.task===kk)next()},RM?900:1600);
   }else{
     let fix='';
@@ -1182,7 +1254,7 @@ function checkRecite(stuck){
   if(k.type==='whole')return finishWhole(val);
   if(k.type==='fix')return finishFix(val);
   const [a,b]=k.parts[k.part],g=grade(S.t.toks.slice(a,b),trimOverflow(val,a,b),S.t.vocab);
-  k.errs+=g.real-g.got+Math.max(0,g.extra-1);k.hitAll.push(...g.hit);
+  k.errs+=g.real-g.got+Math.max(0,g.extra-1);k.hitAll.push(...g.hit);hotHits(a,b,g.hit);
   if(++k.part<k.parts.length)return renderPart();
   k.done=true;showResult({hit:k.hitAll});
 }
@@ -1190,19 +1262,21 @@ function finishArchFix(){
   const k=S.task;if(k.done)return;k.done=true;tick();S.slips+=k.errs;
   const tr=$('#trail'),pn=$('#panel');
   if(!k.errs){
-    tr.innerHTML=spanHTML(S.t,S.t.P[k.i].a,k.b,()=>'');tr.classList.add('glow');$('#cue b').textContent='Mended';
+    tr.innerHTML=spanHTML(S.t,S.t.P[k.i].a,k.b,()=>'');tr.classList.add('glow');$('#cue b').textContent='Mended';sfx.clean();
     pn.innerHTML='';S.skip=k;const kk=k;setTimeout(()=>{if(S&&S.task===kk)next()},RM?900:1400);
   }else{
     if(k.tries<2)S.fixQ.unshift({i:k.i,a:k.a,b:k.b,arch:true,lvl:k.lvl,tries:k.tries+1});
     pn.innerHTML=`<div class="box"><p class="fb"><span class="bad">Not quite.</span> ${spanHTML(S.t,k.a,k.b,()=>'')}</p><button class="btn" id="cont">${k.tries<2?'Once more':'Continue'}</button></div>`;$('#cont').focus();
   }
 }
+function hotHits(a,b,hit){for(let j=a;j<b;j++)if(norm(S.t.toks[j])&&hit[j-a]===false)markHot(j)}
+function hotAt(pos){const t=S.t,i=t.P.findIndex(p=>pos>=p.a&&pos<p.b);if(i<0)return 0;return ((store.get('mm-hot',{})[t.pk[i]])||{})[pos-t.P[i].a]||0}
 function finishFix(val){
-  const k=S.task,g=grade(S.t.toks.slice(k.a,k.b),trimOverflow(val,k.a,k.b),S.t.vocab),ok=g.got===g.real&&g.extra<=1;
+  const k=S.task,g=grade(S.t.toks.slice(k.a,k.b),trimOverflow(val,k.a,k.b),S.t.vocab),ok=g.got===g.real&&g.extra<=1;hotHits(k.a,k.b,g.hit);
   const xp=(k.b-k.a)/25*(ok?1:0);S.xp+=xp;addXP(xp);tick();S.slips+=g.real-g.got;
   const tr=$('#trail'),pn=$('#panel');
   if(ok){
-    tr.innerHTML=spanHTML(S.t,S.t.P[k.i].a,k.b,()=>'');tr.classList.add('glow');$('#cue b').textContent='Mended';
+    tr.innerHTML=spanHTML(S.t,S.t.P[k.i].a,k.b,()=>'');tr.classList.add('glow');$('#cue b').textContent='Mended';sfx.clean();
     pn.innerHTML='';S.skip=k;const kk=k;setTimeout(()=>{if(S&&S.task===kk)next()},RM?900:1400);
   }else{
     if(k.tries<2)S.fixQ.unshift({i:k.i,a:k.a,b:k.b,tries:k.tries+1});
@@ -1237,7 +1311,7 @@ function stats(g){
 function completeSite(g){
   if(S.over)return;S.over=true;
   const {t,mem}=S,now=Date.now(),site=S.site;S.task=null;$('#panel').innerHTML='';
-  record(site,g);$('#onward').hidden=true;$('#toAtlas').className='btn';$('#toAtlas').dataset.site=site;$('#again').hidden=false;
+  droneOff();sfx.bell();record(site,g);$('#onward').hidden=true;$('#toAtlas').className='btn';$('#toAtlas').dataset.site=site;$('#again').hidden=false;
   if(S.replay){scene(1);$('#endTitle').textContent=`${SITE.name}, once more`;$('#endLine').textContent='A replay: your pilgrimage and help levels are unchanged. Your answers still count as reviews, though a review on the same day as the last one adds almost nothing.';
     $('#again').textContent='Replay again';$('#again').dataset.go='replay';$('#again').dataset.site=site;stats(g);const me=S;setTimeout(()=>{if(S===me)screen('end')},RM?0:900);return}
   const p=pilOf(curId);if(!p.done.includes(site))p.done.push(site);
@@ -1280,12 +1354,35 @@ if(!allTexts().some(t=>t.id===curId))curId='b-confiteor';
 loadSite(siteFor(pilOf(curId)));scene(0);
 renderHome();
 $('#home').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openText(b.dataset.open)});
+$('#snd').setAttribute('aria-pressed',String(SND.on));$('#snd').onclick=()=>setSound(!SND.on);
 $('#newGo').onclick=()=>{
   const title=$('#newTitle').value.trim()||'Untitled',text=$('#newTxt').value.trim();
   if(tokenize(text).length<4){toast('Give it at least a few words.');return}
   const L=lib(),id='u-'+Date.now().toString(36);L.push({id,title,text});store.set('mm-lib',L);
   $('#newTitle').value='';$('#newTxt').value='';openText(id);
 };
+const b64u={enc:s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
+  dec:s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))))};
+$('#share').onclick=async()=>{
+  const title=$('#title').value.trim()||'Untitled',text=$('#txt').value.trim();
+  if(tokenize(text).length<4){toast('There is no text to share yet.');return}
+  const url=location.href.split('#')[0]+'#share='+b64u.enc(JSON.stringify({t:title,x:text}));
+  try{if(navigator.share){await navigator.share({title,text:`Learn “${title}” by heart with me`,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Link copied.');return}catch(e){}
+  toast('Copy this link to share it.');
+  const d=$('#editor');d.open=true;if(!$('#shareTxt'))d.insertAdjacentHTML('beforeend','<textarea class="sharebox" id="shareTxt" readonly></textarea>');$('#shareTxt').value=url;$('#shareTxt').select();
+};
+// opening a shared link: add the text (or find it, if you have it already) and go to its map
+function takeShare(){
+  const m=location.hash.match(/^#share=([\w-]+)/);if(!m)return false;
+  history.replaceState(null,'',location.href.split('#')[0]);
+  let o;try{o=JSON.parse(b64u.dec(m[1]))}catch(e){toast('That shared link could not be read.');return false}
+  const text=String(o.x||'').trim(),title=String(o.t||'Untitled').slice(0,120);if(tokenize(text).length<4)return false;
+  const have=allTexts().find(x=>x.text&&hash(x.text.trim())===hash(text));
+  if(have){openText(have.id);toast(`You already have “${have.title}”.`);return true}
+  const L=lib(),id='u-'+Date.now().toString(36);L.push({id,title,text});store.set('mm-lib',L);openText(id);toast(`“${title}” was shared with you.`);return true;
+}
+takeShare();window.addEventListener('hashchange',takeShare);
 $('#toHome').onclick=()=>{screen('home');renderHome();scene(0)};
 $('#save').onclick=()=>{if(tokenize($('#txt').value).length<4){toast('Give it at least a few words.');return}ensureSaved();$('#saveNote').textContent='Saved.';$('#del').hidden=!lib().some(x=>x.id===curId);renderPil()};
 $('#del').onclick=()=>{store.set('mm-lib',lib().filter(x=>x.id!==curId));const a=pils();delete a[curId];store.set('mm-pil',a);curId='b-confiteor';screen('home');renderHome()};
@@ -1334,6 +1431,7 @@ $('#panel').addEventListener('click',e=>{
   if(id==='introGo'){const i=S.task.i;S.mem[i].intro=true;S.mem[i].lvl=0;stv(i).first=false;saveS();next()}
   else if(id==='check')checkRecite();
   else if(id==='stuck')checkRecite(true);
+  else if(id==='later')comeBackLater();
   else if(id==='cont')next();
 });
 $('#panel').addEventListener('input',e=>{if(e.target.id==='rt')return countWords();if(e.target.id==='li'){const v=e.target.value;e.target.value='';for(const ch of v)letter(ch)}});
