@@ -1,71 +1,122 @@
-# CLAUDE.md
+# The Overgrown Nave
 
 Guidance for Claude Code when working in `nave/`.
 
-## Project overview
+## Run and edit
 
-**The Overgrown Nave**: a game for memorising arbitrary text (prayers, poems, speeches) by heart. Each text is a *pilgrimage* across a night map of Europe. Each church on the route asks a little more of your memory: archways (multiple choice), then first letters, then writing it out, then whole-text recitation from memory. Correct answers raise the church brick by brick. Later stages open only once the text starts to fade, so the map tracks spaced repetition.
+Open `index.html` in a modern browser. The app ships as one self-contained file with inline CSS, HTML, JavaScript, SVG and WebP artwork. There is no build step, package manager, external font download or backend. The GitHub Pages target is `https://etzn.github.io/nave/`. Opening a local copy uses a different storage context from the hosted site.
 
-Served at `https://etzn.github.io/nave/`. A single file (`index.html`) with no build system, dependencies or package manager. The only external resource is Google Fonts (Cormorant Garamond, UnifrakturMaguntia). Open the file directly in a browser to run it.
+The script lives inside a block. Search for function names rather than relying on globals or line numbers. The `plates` declaration is a single multi-megabyte line. Exclude it from searches and diffs where practical. Keep the embedded artwork intact when editing unrelated code.
 
-## Architecture
+## Design priorities
 
-Inline `<style>`, an inline SVG scene, the HTML screens, then one `<script>` wrapped in a `{ }` block (nothing leaks to `window`). Sections in the script are marked `/* ---------- name ---------- */`:
+- Any text can travel any route. Keep the text, its section boundaries, its memory records and its itinerary separate.
+- Preserve the progression from recognition to unaided retrieval, the cost-based chunker and the FSRS model when changing presentation.
+- **Practice is always available.** Time determines when a review can earn the next stamp. Practising early or replaying a stop must leave the itinerary and scheduled review time unchanged.
+- Keep the travel-book look, warm paper, dark green ink, rust accents and illustrated approaches. The traveller moves as the player answers. There are no jumping controls or timed platforming challenges.
+- Use real places in a defensible order. Label selected waypoints and imagined itineraries honestly. The artwork is an interpretation of each place. Keep route notes and links with the route data.
+- Keep the app usable on a phone with the keyboard open. Respect reduced motion, maintain keyboard controls, and escape user text with `esc()` or assign it through `textContent`.
 
-- **shape helpers**: `box`, `tri`, `lan` (lancet arch), `rnd`, `dome`, `circ`, `spin` (Gaudí spindle), `rose`. All use absolute coordinates in a 1000×1000 viewBox with the ground at y=930. Don't use `transform` on stone shapes: brick hit-testing relies on `isPointInFill` in user space.
-- **the pilgrimage**: `SITES` (14 real churches: name, map label, lon/lat, label offset, fact, `draw()` returning `{s: stone, w: windows, k: sky holes, g: glass, r: ribs, d: deco}`; a stone entry can be `[path, 'tile'|'lead'|'ochre'|'rock']`). The route: `BRITAIN` (Tintern, Salisbury, Durham, Walsingham, Canterbury, one sitting), then Mont-Saint-Michel (the crossing), then `FORK` (`north`/`south`), then Florence, Rome, Istanbul. `CH` gives each church its kind: `tap` (first arches), `fade` (arches with earlier words fading), `letters` (first letters), `write` (passage by passage; with `thr`, also a whole-text final), `recall` (whole text first, drill the slips, recite again at `thr`), `random`. `where(p)` gives the next stop, the fork, lock state or completion. Each leg end (`LEG_ENDS`) sets `openAt` to the text's first fade, capped by `CAPS` (Canterbury 1 day, Mont-Saint-Michel 3, Cologne/Barcelona 5, Rome 21). `migratePils()` maps old three-church saves onto this route (`v: 2`).
-- **memory model**: FSRS-6 with its default weights, ported from py-fsrs. `review(m, grade, now)`, `recall(m, now)` (chance of recall), `dueAt(m)` (the moment recall reaches 90%). Same-day reviews (under 24h) use the short-term formula. A passage is "fading" when recall is below 0.9.
-- **texts and passages**: `BUILTIN` presets plus `lib()` user texts. `parseText` (the chunker's word splitting) returns words, line and stanza ends, `forced` breaks from `//` (inline or alone on a line), dash-joined words (`glued`, shown without a space) and verse/prose. `chunkSpans` cuts passages by lowest total cost (break costs plus a length cost around a target, with rhyme, refrain and sentence-boundary terms); it is a port of chunker.js. Each passage's memory is keyed by a hash of its own words (`TX.pk`), so editing one passage resets only that passage. `legacyParse`/`legacySplit` keep the previous splitter only so `loadMem` can carry old progress over: a new passage with no record inherits the weakest record of the old passages it overlaps.
-- **scene**: builds the night scene, `loadSite(id)` draws a church as a ghost outline, a masked building and a brick clip, `computeBricks()` lists the bricks inside the stone, `setBricks(n)` lays them, `scene(p)` maps progress 0–1 to bricks, fog, stars and the restored state. Tintern uses ivy clearing (`ivy: true`) instead of bricks.
-- **screens / map**: `#home` (pilgrimages under way as cards, untouched texts as chips, your own text box, backups) and `#pil` (one text's pilgrimage: the map, a countdown when the road is shut, a detail card for the selected stop with its action, passage-state cells, the text editor, start over / pick up from here). The map is one equirectangular projection (`LANDS`, `proj`); `VIEWS` frame it (Britain, western Europe after Canterbury, all of Europe after Rome) and `setView` keeps dots and labels the same size on screen at any zoom. The first time a pilgrimage is opened after Canterbury, the map zooms out from Britain (`p.revealed`). `remind()` downloads a calendar file for the opening time. There is no explanatory text about mechanics anywhere: players find them in play. The two arch steps carry no label (only a one-time "Which way continues the text?"); first letters and writing-out keep theirs.
-- **grading**: `grade(origToks, typed, vocab)` lines up the typed text against the original word by word (longest common subsequence). Typo forgiveness (`same()`) never accepts a word that appears elsewhere in the text, and requires the first letter and the ending to match.
-- **session**: `startSession(mode, replaySite)`, where mode is `site`, `practice`, `test` or `replay`. `needs(i)` decides whether a passage still needs work for the current church kind. `next()` picks the next task: mend-the-slip fixes first, then the opening whole-text recitation, new passage introductions, ready drills, and finally the whole-text final. `render()` draws a task: intro, archways (levels 0–1), first letters (level 2), write it out (level 3, cued "What comes next?", split into halves past 12 words), fix, whole. Write-out and fix tasks show one equal-width blank per word in the trail (equal so they don't hint at word length) and a `Check · n/N` button that does nothing until n ≥ N (red when over; correct overflow is forgiven by `trimOverflow`); plain Enter checks; "I'm stuck" submits as is, so missing words become slips to mend. The whole-text recitation has no blanks, counter or word count. `showResult()` applies the outcome (`outcome()`: 2 clean, 1 pass with slips (arch steps only: one slip per 10 words, after which each slipped spot is mended with a short arch run), 0 hold, −1 step back; first letters and writing out need a clean run), XP and memory review, then a glow that moves on by itself. `completeSite()` calls `record()` (per-church stats in the pilgrimage's `rec`: runs, last visit, best accuracy, fewest slips, quickest time; `S.slips` counts slips over the session), records progress and sets the road's opening time (capped at 1 day after Mont-Saint-Michel, 5 days after the fork, 21 days after Rome).
-- **wiring**: event listeners; everything is bound inside the block.
+## Screens and flow
 
-## Feature switches
+1. **Home** (`#home`, `renderHome`). Choose a preset or saved text, paste a new one, resume a journey or manage backups. A text appears under “Continue your journey” as soon as it has a route, even with zero stamps. New texts need at least four normalised words.
+2. **Setup and journey** (`#pil`, `openText`, `toPil`, `renderPil`). Without a route, `#setup` shows the three choices. With a route, `#trip` shows the selected place, its illustration, the exercise or next review, the passport and section health. “Review & edit sections” is available before and after route selection. The source text has its own editor. Editing a preset creates a personal copy when saved.
+3. **Play** (`#play`). The HUD, illustrated walk, lectern and task panel share one screen. “Rest” returns to the journey. Persisted section progress survives leaving, but the exact unfinished prompt is transient.
+4. **Results** (`#end`). `completeSite` handles stops and replays. `endSession` handles practice and tests. `finishArt` displays the destination. “Onward” returns to the journey or offers practice if the next review is later. At journey’s end, the final stop offers a printable certificate.
 
-`FEATURES` near the top of the script turns beta-only features on and off per deployment. `pickUp` controls "Pick up from here" (when false, the pilgrimage page only offers Start over).
+## Routes, passport and artwork
 
-## Moving players
+| Route index | Route | Selected stops | Extent |
+| --- | --- | ---: | --- |
+| 0 | Camino Francés | 16 | Saint-Jean-Pied-de-Port to Santiago de Compostela |
+| 1 | Philmont Trek | 6 | Abreu to the Tooth of Time, drawn from 2026 itinerary 9-6 |
+| 2 | The Grand Tour | 11 | London to Naples, one imagined British itinerary |
 
-Deploying never wipes progress (it lives in each player's browser for this site). Lost or moved progress: "How it works, and backups" has Copy backup / Restore, and "Pick up from here", which marks a pilgrimage done up to a chosen church and counts every passage as learned today.
+`routes` holds names, regions, covers, source links, notes and `places` tuples of `[name, fact, longitude, latitude, imageIndex]`. Missing image indices default to the zero-based stop index. Philmont uses placeholder coordinates and omits the geographic chart. `drawBook` plots relative positions for the other routes and renders selectable passport entries for all three. Selecting a place changes `sel` for browsing. `where(p)` determines the actual next stop from `p.done.length` and `p.openAt`.
 
-## Storage (localStorage, all keys prefixed `mm-`)
+Initialisation builds `r.ids`, the stop lookup `BY` and the challenge lookup `CH`. IDs such as `r0s5` encode array positions. **Reordering routes or inserting stops can silently misidentify saved progress.** Migrate existing IDs, stamps and records when changing their meaning.
 
-`mm-lib` user texts · `mm-cur` selected text id · `mm-pm` passage memory by passage key · `mm-mem-<hash>` legacy per-text memory (read for migration only) · `mm-pil` pilgrimage per text id (`done`, `road`, `openAt`, `revealed`, `rec` per-church stats) · `mm-sites` the all-texts collection of raised churches · `mm-conf` confused word pairs (feeds the trap archways) · `mm-xp` totals by day. Backup and restore in the setup screen copies every `mm-` key. Always go through `store.get` / `store.set`, which swallow storage errors.
+`plates` contains seven embedded WebP sheets. `art(n)` selects a row through CSS variables and `.painting`. Sheets 0–5 contain five rows each. Sheet 6 contains the three route covers, also used at individual stops.
 
-## Key design decisions
+| Image indices | Subject |
+| --- | --- |
+| 0–14 | Camino through Monte do Gozo |
+| 15–19 | Philmont through Big Red |
+| 20–29 | Grand Tour except Florence |
+| 30, 31, 32 | Santiago, Tooth of Time, Florence |
 
-- Learning-science basis: retrieval over recognition, help that fades per passage, spacing judged by FSRS (not by guessing whether the player crammed), targeted remediation (mend only the slipped words), trap archways from lookalike words in the text and from the player's own past confusions. Only real words from the text are used as traps; never invent wrong forms.
-- Only the *first* graded attempt at a passage in a session counts as a memory review; later attempts only change its help level. Replays count as reviews, but never change help levels or the route.
-- Nothing disappears before the player can read it: slips wait for Continue; only clean results move on by themselves (Enter or a tap on the lectern skips the wait).
-- Mobile first: typing tasks sit right under the text box so the phone keyboard doesn't cover the blanks; hover styles only apply on devices with a mouse (`@media(hover:hover)`).
-- Night palette in both themes. Shown text is escaped (`esc`) or set with `textContent`, never written into the page as raw HTML.
+`loadSite` builds the scene in `#walk`. `stride` moves the SVG traveller on correct word choices and initials. Written work advances after grading. `siteProgress` weights completed sections by token count and reserves part of recall progress for the final recitation. `scene` keeps distance monotone within a session and updates `--walk` for the landscape, path and walker. Check crops at narrow and wide widths after changing a sheet.
 
-## Testing
+## Text and memory
 
-No test suite. Changes were checked with headless Chromium (Playwright) bot scripts that play full sessions from the game's own state (correct archway, first letter, or text), with occasional deliberate mistakes, and that fake the clock (`Date.now` offset) to check fading and road opening. After any edit, at minimum syntax-check the script block with `node --check`, then play a pilgrimage through to Mont-Saint-Michel.
+`BUILTIN` contains Hail Mary, Gettysburg Address, The Tyger, Nicene Creed (2011), Confiteor (2011), Sanctus and Ave Maria. `lib()` supplies personal texts. `curText()` caches the current parse in `TX`. Invalidate that cache after changing boundaries.
 
-## Open ideas (not built)
+- `parseText` preserves line and stanza ends, dash joins, verse/prose hints and forced breaks written as `//`. `chunkSpans` minimises length and boundary costs, including rhyme, refrain and sentence terms. `automatic` folds punctuation-only spans into neighbouring sections.
+- `splitPassages` uses saved end offsets when available. Each passage is a half-open token range `[a,b)`. `renderCuts` and `setCuts` let the player tap the first word of a section to join it to the previous one, or another word to split there. Changes save immediately. Restoring automatic breaks removes the override and honours `//` again. The source text stays unchanged.
+- Manual boundaries are keyed by the hash of the trimmed source. `passKeys` instead hashes normalised words per passage and adds an occurrence number for repeated passages. Identical passages can share memory across texts. Changed boundaries may produce new keys. `loadMem` also supports legacy per-text records and inheritance from the weakest overlapping legacy passages via `legacyParse`, `legacySplit` and `inherited`.
+- FSRS-6 uses the default weights ported from py-fsrs. `review` updates a passage, `recall` estimates retention and `dueAt` gives the 90% point. Reviews under 24 hours use the short-term formula. `pState` distinguishes unseen, learning, secure and fading. A passage’s due time and the itinerary’s next eligible review are separate values.
 
-Different rules for the two roads (precision vs stamina); later stages testing other skills (starting anywhere, what comes before, timed fluency, recitation aloud with self-marking); Jerusalem as the finale (perfect cold recitation after the longest gap), with Constantinople and Qadisha on a second map; a section layer (stanzas or paragraphs) between passages and the whole text for long texts.
+## Exercises and scheduling
 
-## End screen and map
-When the next church is open, the end screen leads with "Onward to X": it opens the map with X selected and the new road drawn gold (`toPil(focus, from)`), and the player starts from there. "The map" opens the map on the church just finished. On the map, a finished church shows its record and offers "Return to X" (replay) and "Linger at X" (hides the page to show the restored building; `linger()` / `unlinger()`).
+`startSession(mode, replaySite)` builds `S`. Modes are `site`, `practice`, `test` and `replay`. Only a successful advancing site session adds a stamp. `saveS` preserves the original help levels and introduction flags during replay while allowing memory reviews. `record` tracks visits, last visit, fastest time, fewest slips and best accuracy when available.
 
-## Home cards
-Each pilgrimage under way is a full-width card with a small blueprint-style line drawing on its right (`tileArt`) of the church it is at, or ended at: outlines only, never filled or showing progress, cropped square to the building via `getBBox`. To its left are the title and one status line: the church's name, a live countdown while the road is closed, "A fork in the road", or "Journey's end". The status line never names the fading mechanic.
+| Stop, counting from 1 | Challenge |
+| --- | --- |
+| 1 | `tap` — read each passage and choose successive words through archways |
+| 2 | `fade` — choose words as earlier context disappears |
+| 3 | `letters` — enter first letters |
+| 4 | `write` — write each passage from memory |
+| 5 | `recall` — first whole-text recitation, 90% final target |
+| Later | Whole-text review, except nonfinal stops 7, 10, 13 and 16 when present, which use `random` section order |
+| Final | Whole-text recall with a 100% target |
 
-## Come back later, and hot spots
-After a slip in a step-by-step passage (arches or first letters, levels 0–2), a small "Come back later" link appears if at least a third of the passage, and at least 3 words, are still to go, and some other passage still needs work (`laterOK`). It stays until the passage ends. Taking it counts as a miss for FSRS (first attempt of the session) without stepping the help level down, and sets the passage aside for at least two other tasks (`v.hold`; `next()` skips held passages while anything else is available). Once per passage per session (`S.held`).
+Later recall targets are 95% at stops 6–8 and 98% thereafter, with the final stop taking precedence. `finishWhole` checks each passage on the opening recitation. Any missed passage goes to remediation even when total accuracy meets the target. The subsequent final uses the target plus an extra-word limit.
 
-Every missed word is recorded in `mm-hot`: `{passageKey: {offsetInPassage: count}}`, from arch slips, first-letter misses, and missed words in typed passages and mends. Keyed by passage so edits elsewhere don't scramble it. `makeChoices` gives a hot word an extra, closer trap (four arches even at Tintern). Shown as the weak-spot heat map (below).
+After stop 5 and each later nonfinal stop, `completeSite` uses the earliest due time among reviewed passages, with a one-day minimum and successive caps of 1, 3, 5, 7, 10, 14, 21, 28, 35, 42 and 50 days, then 60. `remind` downloads an ICS reminder. At completion `openAt` is zero.
 
-## Sharing a text
-"Share this text" (top right of the pilgrimage screen) makes a link `…/nave/#share=<base64url of {"t":title,"x":text}>`, via the system share sheet where there is one, otherwise the clipboard, otherwise a selectable box in the text panel. Opening such a link (`takeShare`, also on `hashchange`) clears the hash, adds the text to `mm-lib` (or opens your copy if a text with the same hash exists) and goes to its map. No server; long texts make long links. Links only work from the GitHub Pages copy, not from the artifact preview.
+An early `site` request becomes `practice`. Practice prioritises introduced passages that are still learning or fading. With none due, `S.shortPractice` selects one to three passages ranked by recall and stability and skips the whole-text final. “Recite it all now” starts a separate `test`. Completed stops can be replayed through the passport.
 
-## Sound
-All synthesised with Web Audio, nothing downloaded (`SND`, `tone`, `sfx`): a soft pentatonic note per correct word climbing through the passage, a low thud on a slip, a two-note chime when a passage or mend comes out clean, a three-stroke bell (bell partial ratios) when a church is raised, and a quiet low drone (detuned organ fifth through a slowly swept low-pass) while on the play screen. The bell icon in the play HUD toggles it; the choice is kept in `mm-sound` (default on). The AudioContext is created on first use, which is always after a tap.
+## Grading and feedback
 
-## Weak spots
-A "Weak spots" panel on the pilgrimage screen (hidden until there is data) shows the text with each word shaded red by its `mm-hot` count relative to the worst word (`renderHeat`, run on every `toPil`).
+- `needs` and `next` prioritise queued fixes, opening recitation, introductions, drills and the final. `render` draws the current task. `showResult` updates help, XP and memory. The first eligible graded attempt drives the review. Repeated drills in the same session mainly adjust assistance.
+- `makeChoices` draws distractors from the text using resemblance, past confusions and weak spots. A small fallback word pool fills missing choices. A hot word can trigger four arches even at the first stop.
+- `grade` aligns normalised words by longest common subsequence. `same` rejects substitutions from the passage vocabulary, permits certain adjacent transpositions and applies stricter first-letter and ending checks for other typos.
+- Written sections over 12 tokens split into two parts. Equal-width blanks conceal word lengths. Check waits for enough words, `trimOverflow` forgives correct continuation, and “I’m stuck” submits partial work. Whole-text recitation omits counts and blanks. Enter checks a passage, Ctrl/Cmd+Enter checks a whole text, and number keys select arches.
+- `outcome` allows one slip per ten words on arch tasks, followed by short mends. Initials and written drills require a clean result. Slips wait for confirmation. Clean results advance automatically or on a lectern tap.
+- `laterOK` allows one deferral per passage per session after a slip on levels 0–2 when at least three words and a third of the passage remain and other work exists. `comeBackLater` holds it for two tasks where possible without lowering help. `renderHeat` shades missed words by relative frequency.
+- Web Audio synthesises steps, slips, chimes, bells and the play-screen drone. The HUD bell controls `SND`. Sound defaults on.
+
+## Persistence, migration and sharing
+
+Use `store.get` and `store.set` for normal reads and writes. Failed writes go into `temporary` and show a warning. The backup exporter includes temporary values. Browser storage is per origin. Moving from a local file to GitHub Pages or changing browsers may require a backup.
+
+| Key | Contents |
+| --- | --- |
+| `mm-lib`, `mm-cur` | Personal texts and selected text ID |
+| `mm-breaks` | Manual end offsets by source hash |
+| `mm-pm`, `mm-mem-<hash>` | Passage memory and legacy per-text memory |
+| `mm-pil` | Journey per text ID, including `v`, `route`, `done`, `openAt`, `rec` and `stamps` |
+| `mm-hot`, `mm-conf` | Miss counts by passage and offset, plus confused word pairs |
+| `mm-xp`, `mm-sound`, `mm-seen-arch` | XP totals, sound preference and first-use hint |
+
+`migratePils` runs on startup and restore. It maps older journeys to version 3 on the Camino by completed-stop count, preserving old IDs in `legacy`. Migrated and skipped stops appear as visited without fabricated dates. Backup and restore copy all `mm-` keys, including obsolete keys.
+
+“Change route” replaces the itinerary while retaining passage memories. “Start over” also removes current passage memory keys, which can affect other texts sharing those keys. `FEATURES.pickUp` controls the recovery shortcut. It marks earlier stops visited, raises help levels to match progress and seeds unreviewed memories from the writing milestone onward.
+
+Hosted sharing encodes title and source text in a base64url `#share=` fragment. `takeShare` clears the fragment and reuses an existing text by hash or adds a copy. Route, manual offsets and progress stay local. Under `file:`, sharing copies plain text or selects it for manual copying.
+
+## Verification
+
+No test runner ships with the app. Syntax-check the inline script from the project root with Node installed.
+
+```sh
+node -e "const h=require('fs').readFileSync('index.html','utf8');process.stdout.write(h.split('<script>')[1].split('</script>')[0])" | node --check
+```
+
+For changes to progression, use a disposable browser profile and a short custom text with two sections.
+
+1. Split, join, reload and restore automatic breaks. Check verse, dash joins and explicit `//` breaks.
+2. Play through stop 5. Make a deliberate mistake, mend it and inspect Weak spots. Leave and resume mid-journey.
+3. Record `done` and `openAt`. Practise early, replay and test. Verify neither value changes. Advance a test clock to the due time and earn the next stamp. Philmont is the shortest full route.
+4. Check a random-order stop on a longer route, the final 100% target, certificate printing, backup restoration and migration from a version 2 save.
+5. Inspect the illustrated walk, route cards, text input and keyboard focus on desktop and mobile, including reduced motion. A simulated session cannot verify layout or animation.
