@@ -14,6 +14,8 @@ The script lives inside a block. Search for function names rather than relying o
 - Preserve the progression from recognition to unaided retrieval, the cost-based chunker and the FSRS model when changing presentation.
 - **Practice is always available.** Time determines when a review can earn the next stamp. Practising early or replaying a stop must leave the itinerary and scheduled review time unchanged.
 - Keep the travel-book look, warm paper, dark green ink, rust accents and illustrated approaches. The traveller moves as the player answers. There are no jumping controls or timed platforming challenges.
+- **Places unlock as the player arrives.** Future stops are listed and mapped by name but cannot be opened. An unreached current stop shows only the opening stretch of its plate (`art(n,true)`). The full plate is the reward for finishing.
+- Both colour themes are native, set through variables on `:root`. Keep page backgrounds flat and add a dark value for every new colour. Without them, browsers and extensions recolour the page themselves.
 - Use real places in a defensible order. Label selected waypoints and imagined itineraries honestly. The artwork is an interpretation of each place. Keep route notes and links with the route data.
 - Keep the app usable on a phone with the keyboard open. Respect reduced motion, maintain keyboard controls, and escape user text with `esc()` or assign it through `textContent`.
 
@@ -32,7 +34,7 @@ The script lives inside a block. Search for function names rather than relying o
 | 1 | Philmont Trek | 6 | Abreu to the Tooth of Time, drawn from 2026 itinerary 9-6 |
 | 2 | The Grand Tour | 11 | London to Naples, one imagined British itinerary |
 
-`routes` holds names, regions, covers, source links, notes and `places` tuples of `[name, fact, longitude, latitude, imageIndex]`. Missing image indices default to the zero-based stop index. Philmont uses placeholder coordinates and omits the geographic chart. `drawBook` plots relative positions for the other routes and renders selectable passport entries for all three. Selecting a place changes `sel` for browsing. `where(p)` determines the actual next stop from `p.done.length` and `p.openAt`.
+`routes` holds names, regions, covers, source links, notes and `places` tuples of `[name, fact, longitude, latitude, imageIndex]`. Missing image indices default to the zero-based stop index. `drawBook` renders the map and passport. `routeMap` draws from `MAPS[route]`, a north-up window with `x=(lon-w)*kx`, `y=(n-lat)*k`, hand-placed labels in `lab` (one per stop, in order) and baked layers. The Camino and Grand Tour use Natural Earth relief, coast, rivers and borders. Philmont is a topographic sheet: 200-foot contours interpolated from the camp and summit elevations in Philmont’s 2017 UTM guide, so it is a sketch rather than surveyed terrain. Adding or moving a stop means updating `lab` (and `alt` for Philmont). Selecting a visited or current place changes `sel` for browsing. Later stops carry no `data-stop`. `where(p)` determines the actual next stop from `p.done.length` and `p.openAt`.
 
 Initialisation builds `r.ids`, the stop lookup `BY` and the challenge lookup `CH`. IDs such as `r0s5` encode array positions. **Reordering routes or inserting stops can silently misidentify saved progress.** Migrate existing IDs, stamps and records when changing their meaning.
 
@@ -45,11 +47,11 @@ Initialisation builds `r.ids`, the stop lookup `BY` and the challenge lookup `CH
 | 20–29 | Grand Tour except Florence |
 | 30, 31, 32 | Santiago, Tooth of Time, Florence |
 
-`loadSite` builds the scene in `#walk`. `stride` moves the SVG traveller on correct word choices and initials. Written work advances after grading. `siteProgress` weights completed sections by token count and reserves part of recall progress for the final recitation. `scene` keeps distance monotone within a session and updates `--walk` for the landscape, path and walker. Check crops at narrow and wide widths after changing a sheet.
+`loadSite` builds the scene in `#walk`, a 2:1 frame that shows about two fifths of a plate and pans from its left edge to its right. `TRAVELLERS` holds one costume per route on a shared jointed figure. `pose` sets the joints for a point in the stride, and `mover`/`tread` animate the pan, the gait and the road together so planted feet do not slide. `stride` moves the traveller on correct word choices and initials. Written work advances after grading. `siteProgress` weights completed sections by token count and reserves part of recall progress for the final recitation. `scene` keeps distance monotone within a session and hands the target to `mover`, which updates `--walk` and `--road`. Reduced motion jumps straight to the target. Check crops at narrow and wide widths after changing a sheet.
 
 ## Text and memory
 
-`BUILTIN` contains Hail Mary, Gettysburg Address, The Tyger, Nicene Creed (2011), Confiteor (2011), Sanctus and Ave Maria. `lib()` supplies personal texts. `curText()` caches the current parse in `TX`. Invalidate that cache after changing boundaries.
+`RETIRED` holds withdrawn presets. `migratePils` copies one into the personal library if a journey with it has at least one stamp. `BUILTIN` contains the Scout Law, Scout Oath, Gettysburg Address, Macbeth’s “Tomorrow, and tomorrow”, The Tyger, Nicene Creed (2011), Confiteor (2011), Sanctus and Ave Maria. `lib()` supplies personal texts. `curText()` caches the current parse in `TX`. Invalidate that cache after changing boundaries.
 
 - `parseText` preserves line and stanza ends, dash joins, verse/prose hints and forced breaks written as `//`. `chunkSpans` minimises length and boundary costs, including rhyme, refrain and sentence terms. `automatic` folds punctuation-only spans into neighbouring sections.
 - `splitPassages` uses saved end offsets when available. Each passage is a half-open token range `[a,b)`. `renderCuts` and `setCuts` let the player tap the first word of a section to join it to the previous one, or another word to split there. Changes save immediately. Restoring automatic breaks removes the override and honours `//` again. The source text stays unchanged.
